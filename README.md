@@ -63,6 +63,8 @@ git push                                   # 3. share it
 
 If `git push` is rejected, someone pushed before you. Run `git pull`, then `git push` again.
 
+> ⚠️ **Never use `git push --force`** (or `-f`). It can permanently erase your teammates' work.
+
 ---
 
 ## How a simulation works
