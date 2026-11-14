@@ -83,14 +83,20 @@ flowchart LR
 
 - **Step 1 — simulate** (needs PLECS): `python scripts/run_param_study.py`
 - **Step 2 — summarize** (no PLECS needed): `python scripts/summarize_param_study.py`
+  - with no name it uses the newest run; to choose one, add its folder name:
+    `python scripts/summarize_param_study.py 2026-11-09_fsLC-sweep_hl`
+  - the report goes to `reports/<run folder name>/param_study_report.html`
 
 Anyone can run step 2 on data that is already in the repo, even without PLECS.
 
 ### Running a sweep
 
 1. `git pull`
-2. Open `scripts/run_param_study.py` and edit the lists at the top:
+2. Open `scripts/run_param_study.py` and edit the settings at the top:
    ```python
+   RUN_LABEL = "fs100k-check"               # short name of this sweep → folder name
+   AUTHOR = ""                              # your initials; empty = from your git name
+
    FS_LIST = [100e3]                        # Hz
    L_LIST  = [100e-6, 120e-6, 150e-6]       # H
    C_LIST  = [4.7e-6, 10e-6, 22e-6]         # F
@@ -106,7 +112,8 @@ Anyone can run step 2 on data that is already in the repo, even without PLECS.
 
 ## Data
 
-**One sweep = one folder.** The script names it `date_what_initials`:
+**One sweep = one folder.** The script creates it automatically as `date_RUN_LABEL_initials`
+(and adds `-2`, `-3`, ... if that name already exists, so nothing is ever overwritten):
 
 ```
 data/runs/
@@ -129,14 +136,21 @@ fs_Hz,L_H,C_F,Vin_V,Rload_ohm,Vo_avg_V,Vo_pp_V,iL_avg_A,iL_pp_A
 
 ```json
 {
-  "run_id": "2026-11-14_fsLC-sweep_hl",
+  "run_id": "2026-11-15_fs100k-check_hl",
   "author": "hl",
+  "started": "2026-11-15T14:02:11",
+  "duration_s": 95,
+  "n_runs": 18,
   "model": "models/buck_param.plecs",
-  "swept": { "fs": [100e3], "L": [100e-6, 120e-6, 150e-6], "C": [4.7e-6, 10e-6, 22e-6] },
+  "git_commit": "6d1e4c3",
+  "fixed": { "Rs": 0.05, "Vo_ref": 18.0 },
+  "swept": { "fs": [100000.0], "L": [0.0001, 0.00012, 0.00015], "C": [4.7e-06, 1e-05, 2.2e-05] },
   "operating_points": [[29.4, 9.0], [29.4, 72.0]],
-  "n_runs": 18
+  "solver": { "TimeSpan": 0.02, "steps_per_cycle": 50, "measure_cycles": 20 }
 }
 ```
+
+If `duration_s` is `null`, the sweep stopped before it finished. Delete that folder.
 
 **`notes.md`** (optional):
 

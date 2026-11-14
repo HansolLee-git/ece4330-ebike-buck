@@ -1,0 +1,29 @@
+{
+  "run_id": "2026-11-09_fsLC-sweep_hl",
+  "author": "hl",
+  "started": "2026-11-09",
+  "duration_s": null,
+  "n_runs": 576,
+  "model": "models/buck_param.plecs",
+  "script": "scripts/run_param_study.py",
+  "git_commit": "",
+  "note": "Made before this repository existed (original file: models/data/param_study.csv). meta.json written by hand from the script settings of that time.",
+  "fixed": {
+    "Rs": 0.05,
+    "Vo_ref": 18.0
+  },
+  "swept": {
+    "fs": [50000.0, 100000.0, 200000.0],
+    "L": [4.7e-05, 5.6e-05, 6.8e-05, 8.2e-05, 0.0001, 0.00012, 0.00015, 0.00018, 0.00022, 0.00027, 0.00033, 0.00039],
+    "C": [1e-06, 2.2e-06, 4.7e-06, 1e-05, 2.2e-05, 4.7e-05, 0.0001, 0.00022]
+  },
+  "operating_points": [
+    [29.4, 9.0],
+    [29.4, 72.0]
+  ],
+  "solver": {
+    "TimeSpan": 0.02,
+    "steps_per_cycle": 50,
+    "measure_cycles": 20
+  }
+}
