@@ -1,0 +1,19 @@
+# Normalize line endings for text files.
+* text=auto
+
+# PLECS models are text files, so `git diff` still works on them. But they also
+# store schematic coordinates, and an automatic line-by-line merge can silently
+# produce a broken circuit. "-merge" makes Git stop and ask a human whenever
+# two people changed the same model. See README "When something goes wrong".
+*.plecs -merge
+
+# Data files: show diffs, never auto-merge (a run's results are immutable).
+data/runs/**/*.csv  -merge
+data/runs/**/*.json -merge
+
+# Binary documents
+*.pdf  binary
+*.docx binary
+*.pptx binary
+*.xlsx binary
+*.png  binary

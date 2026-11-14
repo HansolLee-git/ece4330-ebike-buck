@@ -1,0 +1,23 @@
+# --- Python ---------------------------------------------------------------
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# --- Generated reports (rebuild them from data/runs/<run_id>/results.csv) ---
+# Final, submitted reports are copied to docs/final/ instead.
+reports/*
+!reports/.gitkeep
+
+# --- Personal scratch space (never shared) ---------------------------------
+scratch/
+
+# --- Editor / OS files ------------------------------------------------------
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# --- Office lock files (created while a .docx/.pptx/.xlsx is open) ----------
+~$*
