@@ -1,0 +1,26 @@
+# Candidate L and C values for the PLECS sweep (Step 2)
+#
+# Source: docs/ECE4330_fs_LC_Sweep_Plan_v0.4.pptx, slide 13 (L_nom, C_nom per fs).
+# Each list is the E12 nominal value with two E12 values below and two above.
+# Units: L in uH, C in uF (scripts convert to H and F with 1e-6).
+# Every fs runs its own 5 x 5 grid of L and C (25 designs per fs, 100 in total).
+
+[fs_50kHz]
+fs_Hz = 50e3
+L_uH  = [220, 270, 330, 390, 470]   # nominal 330
+C_uF  = [330, 390, 470, 560, 680]   # nominal 470
+
+[fs_100kHz]
+fs_Hz = 100e3
+L_uH  = [100, 120, 150, 180, 220]   # nominal 150 (L_min = 116 uH, so 100 is expected to fail R3)
+C_uF  = [150, 180, 220, 270, 330]   # nominal 220
+
+[fs_200kHz]
+fs_Hz = 200e3
+L_uH  = [56, 68, 82, 100, 120]      # nominal 82
+C_uF  = [82, 100, 120, 150, 180]    # nominal 120
+
+[fs_500kHz]
+fs_Hz = 500e3
+L_uH  = [22, 27, 33, 39, 47]        # nominal 33
+C_uF  = [33, 39, 47, 56, 68]        # nominal 47
