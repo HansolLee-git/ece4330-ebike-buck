@@ -71,13 +71,16 @@ TRANSIENT_VIN = 24.0        # [V]
 T_ON = 10e-3                # S2 closes: 0.25 -> 2.0 A [s]
 T_OFF = 20e-3               # S2 opens:  2.0 -> 0.25 A [s]
 TRANSIENT_TIME_SPAN = 30e-3 # [s]
+# Window before T_ON for Vo_pre_*: longer than one LC ringing period
+# (1 / f0 is ~0.4 to 0.7 ms for the candidates), so leftover ringing shows up.
+PRE_WINDOW = 2e-3           # [s]
 
 STEPS_PER_CYCLE = 50        # solver points per switching period
 
 STEADY_COLUMNS = ["fs_Hz", "L_H", "C_F", "Vin_V", "Rload_ohm",
                   "Vo_avg_V", "Vo_pp_V", "iL_avg_A", "iL_pp_A", "iL_min_A", "iL_max_A"]
 TRANSIENT_COLUMNS = ["fs_Hz", "L_H", "C_F", "Vin_V",
-                     "Vo_pre_avg_V", "Vo_pre_pp_V",      # last cycles before T_ON (settled?)
+                     "Vo_pre_avg_V", "Vo_pre_pp_V",      # PRE_WINDOW before T_ON (settled?)
                      "Vo_full_avg_V",                    # last cycles before T_OFF (full load)
                      "Vo_min_V", "Vo_max_V",             # from T_ON to the end (R4)
                      "iL_peak_A"]                        # from T_ON to the end (R7 input)
@@ -155,7 +158,7 @@ def transient_one(plecs, fs, L, C):
     t, Vo, iL = simulate(plecs, fs, L, C, TRANSIENT_VIN, R_LIGHT, TRANSIENT_TIME_SPAN,
                          T_ON, T_OFF)
     settle = MEASURE_CYCLES / fs
-    t_pre, Vo_pre = window(t, Vo, T_ON - settle, T_ON)
+    t_pre, Vo_pre = window(t, Vo, T_ON - PRE_WINDOW, T_ON)
     t_full, Vo_full = window(t, Vo, T_OFF - settle, T_OFF)
     _, Vo_step = window(t, Vo, T_ON, t[-1] + 1)
     _, iL_step = window(t, iL, T_ON, t[-1] + 1)
@@ -218,7 +221,8 @@ def write_meta(run_dir, grids, started, counts, duration_s=None):
         "steady": {"run": RUN_STEADY, "operating_points": [list(p) for p in STEADY_POINTS],
                    "TimeSpan": STEADY_TIME_SPAN, "measure_cycles": MEASURE_CYCLES},
         "transient": {"run": RUN_TRANSIENT, "Vin": TRANSIENT_VIN, "Rload": R_LIGHT,
-                      "t_on": T_ON, "t_off": T_OFF, "TimeSpan": TRANSIENT_TIME_SPAN},
+                      "t_on": T_ON, "t_off": T_OFF, "TimeSpan": TRANSIENT_TIME_SPAN,
+                      "pre_window": PRE_WINDOW},
         "steps_per_cycle": STEPS_PER_CYCLE,
     }
     (run_dir / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")

@@ -31,7 +31,13 @@ Scripts: `scripts/run_candidate_sweep.py`, `scripts/summarize_candidate_sweep.py
   so more margin means more C (or less L, which R3 and DCM limit).
 - 200 kHz and 500 kHz give near-identical R1 to R4 results, because the candidates
   scale with fs. The choice between them is decided by R5, R6, size and cost.
-- Every transient run settled before the step (Vo_pre_pp <= 7 mV), so R4 data is reliable.
+- Start-up ringing before the step: the sweep's settle check (Vo_pre_pp <= 7 mV) used only
+  20 switching periods, shorter than one LC period, so it could not see slow ringing.
+  The main-pick waveforms show 19 mV (200 kHz) and 1 mV (500 kHz) of leftover ringing
+  at the step, small against the ~0.5 V R4 margin. The check now uses a 2 ms window.
+
+Waveforms and plots of the main picks: `data/runs/2026-11-19_waveforms-main-picks_hl/`
+(made by `scripts/plot_design_waveforms.py`).
 
 ## 3. Suggested candidates
 

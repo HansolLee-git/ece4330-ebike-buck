@@ -1,0 +1,64 @@
+{
+  "run_id": "2026-11-19_fs200k-500k-candidates-quick_hl",
+  "author": "hl",
+  "started": "2026-11-19T10:03:10",
+  "duration_s": 18,
+  "n_runs": {
+    "steady": 4,
+    "transient": 2
+  },
+  "model": "models/buck_load_step_param.plecs",
+  "script": "scripts/run_candidate_sweep.py",
+  "candidates": "config/sweep_candidates.toml",
+  "git_commit": "13b39d4",
+  "quick_test": true,
+  "fixed": {
+    "Rs": 0.05,
+    "Vo_ref": 18.0,
+    "Rstep": 10.285714285714286
+  },
+  "swept": [
+    {
+      "fs": 200000.0,
+      "L": [
+        8.2e-05
+      ],
+      "C": [
+        0.00012
+      ]
+    },
+    {
+      "fs": 500000.0,
+      "L": [
+        3.3e-05
+      ],
+      "C": [
+        4.7e-05
+      ]
+    }
+  ],
+  "steady": {
+    "run": true,
+    "operating_points": [
+      [
+        29.4,
+        9.0
+      ],
+      [
+        29.4,
+        72.0
+      ]
+    ],
+    "TimeSpan": 0.02,
+    "measure_cycles": 20
+  },
+  "transient": {
+    "run": true,
+    "Vin": 24.0,
+    "Rload": 72.0,
+    "t_on": 0.01,
+    "t_off": 0.02,
+    "TimeSpan": 0.03
+  },
+  "steps_per_cycle": 50
+}
