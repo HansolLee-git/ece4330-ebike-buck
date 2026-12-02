@@ -33,14 +33,12 @@ Plecs {
 " 9;       % load resistance [Ohm]: 9 (2.0 A), 72 (0.25 A)\nfs     = 100e3;   "
 "% switching frequency [Hz]\nL      = 150e-6;  % inductance [H]\nC      = 220e"
 "-6;  % capacitance [F]\nRs     = 50e-3;   % battery + wiring resistance [Ohm]"
-"\nVo_ref = 18;      % output voltage target [V]\n"
-"% Load step (R4): S2 adds Rstep in parallel with Rload\n"
-"Rstep  = 72*9/(72-9); % switched branch [Ohm]: 72 || Rstep = 9 (2.0 A)\n"
-"t_on   = 1e3;     % S2 closes [s]; default 1e3 = never (steady-state runs)\n"
-"t_off  = 2e3;     % S2 opens [s]\n"
-"% Duty cycle and initial con"
-"ditions are derived inside the blocks:\n%   Pulse Generator duty = Vo_ref/Vin"
-"\n%   C1 v_init = Vo_ref, L1 i_init = Vo_ref/Rload\n"
+"\nVo_ref = 18;      % output voltage target [V]\n% Load step (R4): S2 adds Rs"
+"tep in parallel with Rload\nRstep  = 72*9/(72-9); % switched branch [Ohm]: 72"
+" || Rstep = 9 (2.0 A)\nt_on   = 1e3;     % S2 closes [s]; default 1e3 = never"
+" (steady-state runs)\nt_off  = 2e3;     % S2 opens [s]\n% Duty cycle and init"
+"ial conditions are derived inside the blocks:\n%   Pulse Generator duty = Vo_"
+"ref/Vin\n%   C1 v_init = Vo_ref, L1 i_init = Vo_ref/Rload\n"
   InitialState  "1"
   SystemState   ""
   JacobianComputation "2"
@@ -91,8 +89,8 @@ Plecs {
     Index         "2"
   }
   Schematic {
-    Location      [-2654, 850; -1733, 1276]
-    ZoomFactor    1.14436
+    Location      [0, 23; 2560, 1350]
+    ZoomFactor    3.36576
     SliderPosition [0, 0]
     ShowBrowser   off
     BrowserWidth  100
@@ -135,55 +133,6 @@ Plecs {
       Parameter {
         Variable      "s_init"
         Value         "0"
-        Show          off
-      }
-      Parameter {
-        Variable      "SwitchModel"
-        Value         "1"
-        Show          off
-      }
-      Parameter {
-        Variable      "f_grid"
-        Value         "0"
-        Show          off
-      }
-    }
-    Component {
-      Type          Diode
-      Name          "D1"
-      Show          on
-      Position      [225, 145]
-      Direction     down
-      Flipped       off
-      LabelPosition east
-      Parameter {
-        Variable      "Vf"
-        Value         "0"
-        Show          off
-      }
-      Parameter {
-        Variable      "Ron"
-        Value         "0"
-        Show          off
-      }
-      Parameter {
-        Variable      "thermal"
-        Value         ""
-        Show          off
-      }
-      Parameter {
-        Variable      "Rth"
-        Value         "0"
-        Show          off
-      }
-      Parameter {
-        Variable      "Np"
-        Value         "1"
-        Show          off
-      }
-      Parameter {
-        Variable      "T_init"
-        Value         ""
         Show          off
       }
       Parameter {
@@ -253,7 +202,7 @@ Plecs {
       Type          PulseGenerator
       Name          "Pulse\nGenerator"
       Show          on
-      Position      [165, 45]
+      Position      [165, 40]
       Direction     down
       Flipped       off
       LabelPosition west
@@ -571,6 +520,100 @@ Plecs {
         Show          off
       }
     }
+    Component {
+      Type          Switch
+      Name          "S3"
+      Show          on
+      Position      [225, 180]
+      Direction     down
+      Flipped       off
+      LabelPosition east
+      Parameter {
+        Variable      "s_init"
+        Value         "0"
+        Show          off
+      }
+      Parameter {
+        Variable      "SwitchModel"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "f_grid"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          LogicalOperator
+      Name          "Logical\nOperator"
+      Show          on
+      Position      [135, 145]
+      Direction     right
+      Flipped       off
+      LabelPosition west
+      Parameter {
+        Variable      "Operator"
+        Value         "6"
+        Show          off
+      }
+      Parameter {
+        Variable      "Inputs"
+        Value         "2"
+        Show          off
+      }
+    }
+    Component {
+      Type          Reference
+      SrcComponent  "Components/Control/Delays/Transport Delay"
+      Name          "Transport Delay"
+      Show          on
+      Position      [175, 180]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Frame         [-15, -15; 15, 15]
+      Parameter {
+        Variable      "TimeDelaySource"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "T_d"
+        Value         "0"
+        Show          off
+      }
+      Parameter {
+        Variable      "T_d_max"
+        Value         "0.1"
+        Show          off
+      }
+      Parameter {
+        Variable      "y_init"
+        Value         "0"
+        Show          off
+      }
+      Parameter {
+        Variable      "buffer_size"
+        Value         "1024"
+        Show          off
+      }
+      Terminal {
+        Type          Output
+        Position      [19, 0]
+        Direction     right
+      }
+      Terminal {
+        Type          Input
+        Position      [-15, 0]
+        Direction     left
+      }
+      Terminal {
+        Type          Input
+        Position      [-15, 10]
+        Direction     left
+      }
+    }
     Connection {
       Type          Wire
       SrcComponent  "Vin"
@@ -616,13 +659,12 @@ Plecs {
     }
     Connection {
       Type          Wire
-      SrcComponent  "D1"
-      SrcTerminal   1
-      Points        [225, 260]
+      SrcComponent  "Vin"
+      SrcTerminal   2
+      Points        [70, 260; 225, 260]
       Branch {
-        Points        [70, 260]
-        DstComponent  "Vin"
-        DstTerminal   2
+        DstComponent  "S3"
+        DstTerminal   1
       }
       Branch {
         Points        [345, 260]
@@ -669,13 +711,6 @@ Plecs {
     }
     Connection {
       Type          Signal
-      SrcComponent  "Pulse\nGenerator"
-      SrcTerminal   1
-      DstComponent  "S1"
-      DstTerminal   3
-    }
-    Connection {
-      Type          Signal
       SrcComponent  "iL"
       SrcTerminal   3
       Points        [250, 70; 580, 70]
@@ -702,7 +737,7 @@ Plecs {
       SrcTerminal   2
       Points        [225, 100]
       Branch {
-        DstComponent  "D1"
+        DstComponent  "S3"
         DstTerminal   2
       }
       Branch {
@@ -746,6 +781,36 @@ Plecs {
         DstComponent  "Scope"
         DstTerminal   3
       }
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Pulse\nGenerator"
+      SrcTerminal   1
+      Points        [165, 70]
+      Branch {
+        DstComponent  "S1"
+        DstTerminal   3
+      }
+      Branch {
+        Points        [135, 70]
+        DstComponent  "Logical\nOperator"
+        DstTerminal   2
+      }
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Logical\nOperator"
+      SrcTerminal   1
+      Points        [135, 180]
+      DstComponent  "Transport Delay"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Transport Delay"
+      SrcTerminal   1
+      DstComponent  "S3"
+      DstTerminal   3
     }
   }
 }
