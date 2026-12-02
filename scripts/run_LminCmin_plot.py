@@ -57,12 +57,10 @@ R1_MIN, R1_MAX = 17.1, 18.9     # Vo average [V] (checked for DCM points)
 R2_MAX = 0.180                  # Vo ripple [V pk-pk]
 R3_MAX = 0.6                    # iL ripple [A pk-pk]
 
-# Standard (real-world) inductor values [uH], smallest first
-# E12 values (1.0 to 1000 uH) plus the E24 values that were already in the list
+# Standard (real-world) inductor values [uH], smallest first: E12 values, 1 to 1000 uH
 L_STANDARD_UH = [1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2,
-                 10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 62, 68, 75, 82, 91,
-                 100, 120, 130, 150, 160, 180, 200, 220, 240, 270, 300, 330, 360, 390,
-                 470, 560, 680, 820, 1000]
+                 10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82,
+                 100, 120, 150, 180, 220, 270, 330, 390, 470, 560, 680, 820, 1000]
 L_STANDARD = [value * 1e-6 for value in L_STANDARD_UH]          # [H]
 
 # Standard (real-world) capacitor values [uF], smallest first. C_min is rounded up to these.
@@ -82,6 +80,7 @@ TICKS_PER_AXIS = 6      # labelled ticks per axis; small unlabelled dashes are a
 # Frequency sweep (worst-case operating point: highest Vin, full load)
 SWEEP_FREQS = [f * 1e3 for f in range(50, 501, 50)]     # [Hz]
 SWEEP_VIN, SWEEP_RLOAD = 29.4, 9.0
+SWEEP_CUTOFF = 200e3            # [Hz] frequencies below this are cut off after the sweep
 
 # Load step (R4): the load steps between full load and light load, at the nominal battery voltage
 R_FULL, R_LIGHT = 9.0, 72.0     # [Ohm] 2.0 A and 0.25 A at 18 V
@@ -251,7 +250,7 @@ def sweep_frequencies():
 
 
 def transient_rows(sweep):
-    """R4 sizing for each sweep point: C_R4 >= L (dI / dV)^2, with L at +TOL_L.
+    """R4 sizing for each sweep point at or above SWEEP_CUTOFF: C_R4 >= L (dI / dV)^2, with L at +TOL_L.
 
     Neglecting damping the peak deviation is dV = dI sqrt(L / C), so C_R4 = L (dI / dV)^2 with
     dV = R4_MAX. The nominal C is the next standard value at or above C_R4 / (1 - TOL_C), so it
@@ -263,6 +262,8 @@ def transient_rows(sweep):
     rows = []
     for r in sweep:
         L = r["L"]
+        if r["fs"] < SWEEP_CUTOFF * (1 - 1e-9):               # frequencies below the cutoff are dropped
+            continue
         if L is None or not math.isfinite(r["cstd"]):
             continue
         name = f"fs = {r['fs'] / 1e3:g} kHz"
@@ -526,7 +527,8 @@ def svg_sweep(rows, key, ylabel, title, tip, ref=None, width=520, height=270):
     xs = [r["fs"] / 1e3 for r in shown]                                  # [kHz]
     ys = [r[key] * 1e6 for r in shown]                                   # [uH] or [uF]
     ref_ys = [r[ref[1]] * 1e6 for r in rows] if ref else []
-    x0, x1 = SWEEP_FREQS[0] / 1e3 - 25, SWEEP_FREQS[-1] / 1e3 + 25
+    fs_list = [r["fs"] for r in rows]
+    x0, x1 = min(fs_list) / 1e3 - 25, max(fs_list) / 1e3 + 25
     y0, y1 = 0.0, max(ys + ref_ys) * 1.1
 
     def px(v):
@@ -542,7 +544,7 @@ def svg_sweep(rows, key, ylabel, title, tip, ref=None, width=520, height=270):
         out.append(f'<text x="{ml - 8}" y="{py(tick) + 4:.1f}" text-anchor="end">{tick:g}</text>')
     for tick in minor_ticks(y0, y1, y_ticks):
         out.append(f'<line x1="{ml - 3}" x2="{ml}" y1="{py(tick):.1f}" y2="{py(tick):.1f}" class="axis"/>')
-    for f in SWEEP_FREQS:                                                # one labelled tick per sweep point
+    for f in fs_list:                                                    # one labelled tick per sweep point
         a = px(f / 1e3)
         out.append(f'<line x1="{a:.1f}" x2="{a:.1f}" y1="{mt + ph}" y2="{mt + ph + 5}" class="axis"/>')
         out.append(f'<text x="{a:.1f}" y="{mt + ph + 18}" text-anchor="middle">{f / 1e3:g}</text>')
@@ -606,7 +608,7 @@ def deriv_row(eq, why):
 
 def transient_tip(r):
     """Hover text of one transient point; '|' separates the lines."""
-    return (f"fs = {r['fs'] / 1e3:g} kHz|L = {r['L'] * 1e6:g} µH (+{TOL_L * 100:.0f} %: {r['l_hi'] * 1e6:g} µH)|"
+    return (f"fs = {r['fs'] / 1e3:g} kHz|L = {r['L'] * 1e6:g} µH (L + tol check, +{TOL_L * 100:.0f} %: {r['l_hi'] * 1e6:g} µH)|"
             f"C_R4 = {r['c_r4'] * 1e6:.1f} µF|C nominal = {r['c_nom'] * 1e6:g} µF|"
             f"C for R2 = {r['cstd'] * 1e6:g} µF")
 
@@ -615,7 +617,7 @@ def transient_chapter(rows):
     """The chapter on the load step (HTML): the R4 sizing of C, in a short worked form."""
     if not rows:
         return ""
-    ex = next((r for r in rows if r["fs"] == FS), rows[0])       # example: the 100 kHz point
+    ex = next((r for r in rows if r["fs"] == SWEEP_CUTOFF), rows[0])   # example: the cutoff frequency (200 kHz)
     di = ex["di"]
     ratio = (di / R4_MAX) ** 2
     root_lc = sqrt_of("L / C")
@@ -630,13 +632,13 @@ def transient_chapter(rows):
         f"</tr>"
         for r in rows)
     table = ("<table><tr><th>fs (kHz)</th><th>L (µH)</th>"
-             f"<th>L +{TOL_L * 100:.0f} % (µH)</th><th>C for R2 (µF)</th><th>C<sub>R4</sub> (µF)</th>"
+             f"<th>L + tol check, +{TOL_L * 100:.0f} % (µH)</th><th>C for R2 (µF)</th><th>C<sub>R4</sub> (µF)</th>"
              f"<th>C nominal, E12 ≥ C<sub>R4</sub>/{1 - TOL_C:g} (µF)</th>"
-             f"<th>ΔV, L +{TOL_L * 100:.0f} %, C −{TOL_C * 100:.0f} % (V)</th></tr>{body}</table>")
+             f"<th>ΔV at L + tol check, C −{TOL_C * 100:.0f} % (V)</th></tr>{body}</table>")
     plot = svg_sweep(rows, "c_nom", "C, standard (µF)", "Nominal C for R4 against frequency",
                      transient_tip, ref=("C for the steady-state ripple (R2)", "cstd"))
     first, last = rows[0], rows[-1]
-    return f"""<h1 class="chapter">Transient Response - A larger Capacitor is needed</h1>
+    return f"""<h1 class="chapter">Transient Response - A Larger Capacitor Is Needed</h1>
 
 <h2>1. Capacitor sizing for the load step (R4)</h2>
 <p class="prose">For the load step (R4), the converter is open loop: nothing corrects V<sub>o</sub> after the load
@@ -644,20 +646,26 @@ changes. When the load current steps by ΔI = {di:.2f} A ({VO_REF / R_LIGHT:.2f}
 {R_LIGHT:g} Ω ↔ {R_FULL:g} Ω), the inductor current cannot follow instantly, the capacitor supplies or absorbs the
 difference, and the LC filter rings. Neglecting damping, the peak deviation is</p>
 <div class="eqn center">{eq1}</div>
-<p class="prose">with ΔV = {R4_MAX:g} V (the ±10 % band, {VO_REF - R4_MAX:g} to {VO_REF + R4_MAX:g} V). Since
-(ΔI / ΔV)² = {ratio:.3f} ≈ {ratio:.2f}, R4 requires roughly 1 µF of capacitance per µH of inductance. Evaluated with L at
-+{TOL_L * 100:.0f} %, C<sub>R4</sub> is about {lo:.0f} to {hi:.0f} times larger than the C<sub>R2</sub> that the
-steady-state ripple needs (the table below), so <i>R4, not the ripple, sizes the capacitor</i>, while R2 only limits the
-ESR. With C at −{TOL_C * 100:.0f} %, the nominal value is the next E12 value at or above C<sub>R4</sub>/{1 - TOL_C:g}.</p>
+<p class="prose">with ΔV = {R4_MAX:g} V (the ±10 % band, {VO_REF - R4_MAX:g} to {VO_REF + R4_MAX:g} V), and C<sub>R4</sub> being the capacitance needed to limit the transient voltage response to {R4_MAX:g} V in accordance with R4. Since
+(ΔI / ΔV)² = {ratio:.3f} ≈ {ratio:.2f}, R4 requires roughly 1 µF of capacitance per µH of inductance. Evaluating at the nominal L values found from the steady state analysis, plus a potential
++{TOL_L * 100:.0f} % tolerance in the inductor values (the L + tol check in the table below) that would add to the
+voltage overshoot, the new required capacitance, C<sub>R4</sub>, is about {lo:.0f} to {hi:.0f} times larger than the
+capacitance that the steady-state ripple needs, C<sub>R2</sub>. In this way, <i>R4, not the ripple, sizes the capacitor</i>.</p>
+<p class="prose">Again, we should add a safety factor of {TOL_C * 100:.0f} % to the newly calculated C<sub>R4</sub> values
+(C<sub>R4</sub> / {1 - TOL_C:g}), to account for manufacturing tolerances, then round up to the next standard E12 value.</p>
 
-<h2>2. Capacitance needed across the frequency sweep</h2>
-<p class="meta">L is the sweep value (lowest standard L at or above L_min × {NOMINAL_MARGIN:g}); the ΔV check uses L at
-+{TOL_L * 100:.0f} % and C at −{TOL_C * 100:.0f} %. The deviation does not depend on V<sub>in</sub> in CCM, so each row
-holds at every battery voltage.</p>
+<h2>2. Capacitance needed from {first['fs'] / 1e3:g} kHz to {last['fs'] / 1e3:g} kHz</h2>
+<p class="prose">Two different {TOL_L * 100:.0f} % factors are used, for two different reasons. In the steady state analysis,
+the nominal L is rounded up to at least L_min × {NOMINAL_MARGIN:g} so that it sufficiently limits the inductor current
+ripple (R3). The L in the table below is that nominal value from the sweep. The <b>L + tol check</b> column is a
+separate tolerance check: if the nominal L varied up by {TOL_L * 100:.0f} %, the voltage overshoot would still have to
+stay within {R4_MAX:g} V, so C<sub>R4</sub> is calculated with that larger L. Likewise, C is taken
+{TOL_C * 100:.0f} % low. The deviation does not depend on V<sub>in</sub> in CCM, so each row holds at every battery
+voltage.</p>
 {table}
 <div class="figs">{plot}</div>
-<p class="prose">At {ex['fs'] / 1e3:g} kHz, for example, L = {ex['L'] * 1e6:g} µH becomes {ex['l_hi'] * 1e6:.0f} µH at
-+{TOL_L * 100:.0f} %, C<sub>R4</sub> = {ex['l_hi'] * 1e6:.0f} µH × {ratio:.2f} = {ex['c_r4'] * 1e6:.0f} µF, and the nominal
+<p class="prose">At {ex['fs'] / 1e3:g} kHz, for example, L = {ex['L'] * 1e6:g} µH becomes {ex['l_hi'] * 1e6:.0f} µH in the L + tol check
+(+{TOL_L * 100:.0f} %), C<sub>R4</sub> = {ex['l_hi'] * 1e6:.0f} µH × {ratio:.2f} = {ex['c_r4'] * 1e6:.0f} µF, and the nominal
 value is the next E12 value at or above {ex['c_r4'] * 1e6:.0f} / {1 - TOL_C:g} = {ex['c_r4'] / (1 - TOL_C) * 1e6:.0f} µF,
 which is <b>{ex['c_nom'] * 1e6:g} µF</b>. Across the sweep the nominal C runs from {last['c_nom'] * 1e6:g} µF at
 {last['fs'] / 1e3:g} kHz (L = {last['L'] * 1e6:g} µH) to {first['c_nom'] * 1e6:g} µF at {first['fs'] / 1e3:g} kHz
@@ -688,6 +696,19 @@ def build_report(results, sweep, transient):
     vin_worst = f"{worst['vin']:g}"
     worst_point = (f"L = {b['L'] * 1e6:g} µH and C = {cstd_text(b)} µF" if b and math.isfinite(b["cstd"])
                    else "no standard (L, C) point (none found in the lists)")
+    # Equations of the calculation tables, in the same style as the transient chapter
+    vo_s, vin_s, fs_s, il_s = "V<sub>o</sub>", "V<sub>in</sub>", "f<sub>s</sub>", "Δi<sub>L</sub>"
+    eq_d = f"D = {frac(vo_s, vin_s)}"
+    eq_lmin = f"L<sub>min</sub> = {frac(f'{vo_s} (1 − D)', f'{R3_MAX:g} A · {fs_s}')}"
+    eq_lcrit = f"L<sub>crit</sub> = {frac(f'(1 − D) · R', f'2 {fs_s}')}"
+    eq_ripple = f"{il_s} = {frac(f'{vo_s} (1 − D)', f'L · {fs_s}')}"
+    eq_cmin = f"C<sub>min</sub> = {frac(il_s, f'8 {fs_s} (ΔV<sub>o,max</sub> − {il_s} · ESR)')}"
+    eq_m = f"M = {frac('D² R', f'2 L {fs_s}')}"
+    eq_vdcm = f"V<sub>o,dcm</sub> = {frac(vin_s, '2')} · ( −M + {sqrt_of('M (M + 4)')} )"
+    eq_iout = f"I<sub>out</sub> = {frac('V<sub>o,dcm</sub>', 'R')}"
+    eq_ipk = f"I<sub>pk</sub> = {frac(f'({vin_s} − V<sub>o,dcm</sub>) · D', f'L · {fs_s}')}"
+    eq_dv = (f"ΔV<sub>o</sub> = {frac(f'I<sub>out</sub> (1 − I<sub>out</sub> / I<sub>pk</sub>)²', f'C · {fs_s}')}"
+             f" + I<sub>pk</sub> · ESR")
     sweep_l_plot = svg_sweep(sweep, "L", "L (µH)", "Minimum L against frequency", sweep_tip,
                              ref=(f"L_min × {NOMINAL_MARGIN:g}", "l_wanted"))
     sweep_c_plot = svg_sweep(sweep, "cstd", "C, standard (µF)", "Minimum C against frequency", sweep_tip)
@@ -719,6 +740,7 @@ def build_report(results, sweep, transient):
  .frac > span:first-child {{ border-bottom: 1px solid #1a1a1a; }}
  .sqrt .rad {{ border-top: 1px solid #1a1a1a; padding: 0 2px; }}
  .prose {{ max-width: 1040px; }}
+ .left td.eqn {{ white-space: normal; font-size: 17px; line-height: 2.1; }}
  .eqn.center {{ text-align: center; max-width: 1040px; font-size: 22px; margin: 6px 0; }}
  .derivation {{ max-width: 1040px; }}
  .drow {{ display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px;
@@ -744,13 +766,13 @@ def build_report(results, sweep, transient):
 <h2>1. Calculation</h2>
 <table class="left">
 <tr><th>Switching frequency</th><td>{FS / 1e3:g} kHz</td></tr>
-<tr><th>Duty cycle</th><td>D = Vo / Vin, Vo = {VO_REF:g} V</td></tr>
-<tr><th>Minimum L (R3)</th><td>L_min = Vo (1 − D) / ({R3_MAX:g} A · fs)</td></tr>
+<tr><th>Duty cycle</th><td class="eqn">{eq_d} ,&nbsp; V<sub>o</sub> = {VO_REF:g} V</td></tr>
+<tr><th>Minimum L (R3)</th><td class="eqn">{eq_lmin}</td></tr>
 <tr><th>Standard values</th><td>First {N_VALUES} from the list at least {MARGIN:g} × L_min</td></tr>
-<tr><th>Critical L</th><td>L_crit = (1 − D) R / (2 fs); L ≥ L_crit is CCM, L &lt; L_crit is DCM</td></tr>
-<tr><th>CCM</th><td>ΔiL = Vo (1 − D) / (L fs); C_min = ΔiL / (8 fs (ΔVo,max − ΔiL · ESR))</td></tr>
-<tr><th>DCM</th><td>Vo,dcm = Vin/2 · (−M + √(M (M + 4))), M = D² R / (2 L fs); Iout = Vo,dcm / R;
- Ipk = (Vin − Vo,dcm) D / (L fs); ΔVo = Iout (1 − Iout / Ipk)² / (C fs) + Ipk · ESR</td></tr>
+<tr><th>Critical L</th><td class="eqn">{eq_lcrit} ,&nbsp; L ≥ L<sub>crit</sub> is CCM, L &lt; L<sub>crit</sub> is DCM</td></tr>
+<tr><th>CCM</th><td class="eqn">{eq_ripple} ,&nbsp;&nbsp; {eq_cmin}</td></tr>
+<tr><th>DCM</th><td class="eqn">{eq_vdcm} ,&nbsp; {eq_m} ,&nbsp;&nbsp; {eq_iout} ,&nbsp;&nbsp; {eq_ipk}<br>
+{eq_dv} , solved for C = C<sub>min</sub> at ΔV<sub>o</sub> = ΔV<sub>o,max</sub></td></tr>
 <tr><th>Standard C</th><td>C_min is rounded up to the next value in the standard capacitor list
  ({C_STANDARD_UF[0]:g} to {C_STANDARD_UF[-1]:g} µF); that value is plotted</td></tr>
 <tr><th>Nominal limit</th><td>L_min × {NOMINAL_MARGIN:g} (second set of plots only)</td></tr>
@@ -805,8 +827,8 @@ cover frequency sweeps in steady state, and plot the minimum required L and C ac
 <table class="left">
 <tr><th>Operating point</th><td>Vin = {SWEEP_VIN:g} V, Rload = {SWEEP_RLOAD:g} Ω (worst case from the steady state analysis)</td></tr>
 <tr><th>Frequencies</th><td>{", ".join(f"{f / 1e3:g}" for f in SWEEP_FREQS)} kHz</td></tr>
-<tr><th>L</th><td>Lowest standard L at or above L_min × {NOMINAL_MARGIN:g}, L_min = Vo (1 − D) / ({R3_MAX:g} A · fs)</td></tr>
-<tr><th>C</th><td>C_min = ΔiL / (8 fs (ΔVo,max − ΔiL · ESR)) in CCM, rounded up to a standard value</td></tr>
+<tr><th>L</th><td class="eqn">Lowest standard L at or above L<sub>min</sub> × {NOMINAL_MARGIN:g} ,&nbsp; {eq_lmin}</td></tr>
+<tr><th>C</th><td class="eqn">{eq_cmin} in CCM, rounded up to a standard value</td></tr>
 </table>
 
 <h2>2. Minimum (L, C) point against frequency</h2>
@@ -818,13 +840,13 @@ before it is rounded up to a standard value.</p>
 {sweep_tbl}
 
 <h2>4. Result</h2>
-<p class="result">Cutting off frequencies below 200 kHz</p>
+<p class="result">Cutting off frequencies below {SWEEP_CUTOFF / 1e3:g} kHz</p>
 
 <h2>5. Conclusions</h2>
 <p>Based on the frequency sweep, we can see the required inductance and capacitance values start to increase more rapidly once the
-frequency falls below 200 kHz. We move forward with the rest of our analysis focusing on the approximately linear region of L and C values from 200 kHz to 500 kHz. </p>
+frequency falls below {SWEEP_CUTOFF / 1e3:g} kHz. We move forward with the rest of our analysis focusing on the region from {SWEEP_CUTOFF / 1e3:g} kHz to {SWEEP_FREQS[-1] / 1e3:g} kHz, where the L and C values change slowly. </p>
 
-<p> In steady state, any of these sets of fs, L, C values would fulfill R1, R2, and R3.  However, to take the analyze further, we need to look at the transient behavior of the converter. This may allow us to differentiate between these solution sets of fs, L, and C. 
+<p> In steady state, any of these sets of fs, L, C values would fulfill R1, R2, and R3.  However, to analyze further, we need to look at the transient behavior of the converter. This may allow us to differentiate between these solution sets of fs, L, and C. 
 Design constraints for the transient response are described under R4 in the design requirements. </p>
 
 {transient_html}
