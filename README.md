@@ -17,7 +17,7 @@ calculation scripts, results, bill of materials, datasheets and the AI log.
 | Bill of materials | `bom/BOM_group4.xlsx` |
 | Datasheets of the selected parts | `datasheet/` |
 | AI log | `ai_log/` |
-| Final paper and checklist | `docs/final/` |
+| Final checklist (Appendix A) | `docs/final/` |
 
 ---
 
@@ -35,11 +35,11 @@ ece4330-ebike-buck/
 ├── bom/           bill of materials
 ├── datasheet/     datasheets of the parts in the BOM
 ├── docs/          handout, requirements, design notes, schematic figures
-│   ├── figure/    schematics and model figures used in the paper
-│   └── final/     submitted paper and checklist
+│   ├── figure/    schematics, flowcharts and model figures used in the paper
+│   └── final/     final checklist (Appendix A)
 ├── appendix/      supporting notes (inductor selection)
 ├── ai_log/        AI log with index
-└── archive/       earlier sweeps, reports, planning slides and the report draft
+└── archive/       earlier sweeps, reports and planning slides
 ```
 
 ---
