@@ -37,7 +37,7 @@ ece4330-ebike-buck/
 ├── datasheet/     datasheets of the parts in the BOM
 ├── appendix/      supporting notes (inductor selection)
 ├── ai_log/        AI log with index
-└── archive/       earlier sweeps and reports; docs/ (handout, requirements, notes, figures, slides)
+└── archive/       earlier sweeps and reports, sweep/test models (models/), docs/ (handout, notes, figures, slides)
 ```
 
 ---
@@ -46,9 +46,9 @@ ece4330-ebike-buck/
 
 | Paper item | Model / data | Command |
 |---|---|---|
-| Frequency and L/C study | `models/buck_param.plecs`, `models/buck_load_step_param.plecs` | `python scripts/run_candidate_sweep.py`, then `python scripts/summarize_candidate_sweep.py` (results of earlier runs: `archive/data/runs/`) |
+| Frequency and L/C study | `archive/models/buck_param.plecs`, `archive/models/buck_load_step_param.plecs` | `python scripts/run_candidate_sweep.py`, then `python scripts/summarize_candidate_sweep.py` (results of earlier runs: `archive/data/runs/`) |
 | Steady-state waveforms and R1–R3 table | `models/buck_load_step_nonparam.plecs` → `results/loadR9Ohm_rev.csv`, `results/loadR72Ohm_rev.csv` | `python results/graph_scr/plot_sim_results.py` |
-| Load step (R4) | `models/buck_load_step_r4.plecs` (24 V; 72 → 9 Ω at 30 ms, back at 60 ms) → `results/load_step/load_step_24V.csv` | `python results/load_step/plot_load_step.py` |
+| Load step (R4) | `archive/models/buck_load_step_r4.plecs` (24 V; 72 → 9 Ω at 30 ms, back at 60 ms) → `results/load_step/load_step_24V.csv` | `python results/load_step/plot_load_step.py` |
 | Loss breakdown (hand calculation) | datasheet values in the script | `python scripts/plot_component_losses.py` |
 | Thermal simulation (R6) and efficiency (R5) | `models/buck_thermal.plecs` | open in PLECS, set `Vin` and `Rload` in Simulation Parameters → Initialization, run |
 

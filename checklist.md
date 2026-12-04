@@ -11,7 +11,7 @@ Draft 2026-12-04; the verification and parts lead checks every row before submis
 | R1 | Output voltage, all six operating points | 17.1 to 18.9 V | 17.66 V (−1.9 %), full load; 17.95 V light load | `results/graph_scr/metrics.csv`, `sim_full_load.pdf`, `sim_light_load.pdf`; paper `tab:sim_criteria` | ✅ |
 | R2 | Output voltage ripple, all operating points | ≤ 180 mV pk-pk | 1.9 mV at 29.4 V | same as R1 | ✅ |
 | R3 | Inductor ripple at worst case; light-load mode stated | ≤ 0.6 A pk-pk | 0.43 A at 29.4 V; light load stays in CCM (i_L,min = 37 mA) | same as R1 | ✅ |
-| R4 | Load step 0.25 → 2.0 A and back, 24 V | 16.2 to 19.8 V | 16.69 V min (0.25 → 2 A), 18.99 V max (2 → 0.25 A); hand estimate ΔI·√(L/C) = 1.29 V | `models/buck_load_step_r4.plecs`, `results/load_step/` | ✅ |
+| R4 | Load step 0.25 → 2.0 A and back, 24 V | 16.2 to 19.8 V | 16.69 V min (0.25 → 2 A), 18.99 V max (2 → 0.25 A); hand estimate ΔI·√(L/C) = 1.29 V | `archive/models/buck_load_step_r4.plecs`, `results/load_step/` | ✅ |
 | R5 | Efficiency at 24 V | ≥ 94 % full, ≥ 85 % light | 97.3 % / 98.1 % (gate drive and controller not included) | `models/buck_thermal.plecs` (Vin = 24, Rload = 9 / 72) | ✅ |
 | R6 | Junction temperatures; L and C within ratings | T_j ≤ T_j,max − 25 °C at 50 °C ambient | HS MOSFET 69.7 °C (limit 150 °C); inductor 76 °C (rating 125 °C); no heat sink | `scripts/plot_component_losses.py`, `models/buck_thermal.plecs`; paper `tab:thermal` | ✅ |
 | R7 | Component ratings | V ≥ 1.5 × max voltage; L: I_sat ≥ 1.25 I_pk, I_rated ≥ I_rms | MOSFET and D_L 60 V (2.0×); C 35 V (1.9×); I_sat 3.51 A ≥ 2.77 A; 2.5 A ≥ 2.0 A | `datasheet/`, `bom/BOM_group4.xlsx` | ✅ |

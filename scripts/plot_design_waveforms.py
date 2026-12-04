@@ -278,7 +278,7 @@ def main():
         "author": sweep.author_initials(),
         "started": f"{datetime.now():%Y-%m-%dT%H:%M:%S}",
         "duration_s": round(time.time() - start),
-        "model": f"models/{sweep.MODEL_NAME}.plecs",
+        "model": f"archive/models/{sweep.MODEL_NAME}.plecs",
         "script": "scripts/plot_design_waveforms.py",
         "git_commit": sweep.git_output("rev-parse", "--short", "HEAD"),
         "designs": [{"fs": fs, "L": L, "C": C} for fs, L, C in DESIGNS],

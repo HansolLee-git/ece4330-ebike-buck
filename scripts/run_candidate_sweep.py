@@ -9,7 +9,7 @@ Reads the L and C candidates of each frequency from config/sweep_candidates.toml
   transient  Vin = 24 V, load 0.25 -> 2.0 A at T_ON and back to 0.25 A at T_OFF
              (R4). Records the Vo extremes and the inductor current peak.
 
-Both use models/buck_load_step_param.plecs. With its default t_on and t_off the
+Both use archive/models/buck_load_step_param.plecs. With its default t_on and t_off the
 step never happens, so the steady runs behave exactly like buck_param.plecs.
 
 Output, in a NEW folder (never overwritten):
@@ -51,7 +51,7 @@ QUICK_TEST = False
 
 MODEL_NAME = "buck_load_step_param"
 REPO_DIR = Path(__file__).resolve().parent.parent
-MODEL_PATH = REPO_DIR / "models" / f"{MODEL_NAME}.plecs"
+MODEL_PATH = REPO_DIR / "archive" / "models" / f"{MODEL_NAME}.plecs"
 CANDIDATES_PATH = REPO_DIR / "config" / "sweep_candidates.toml"
 RUNS_DIR = REPO_DIR / "data" / "runs"
 
@@ -211,7 +211,7 @@ def write_meta(run_dir, grids, started, counts, duration_s=None):
         "started": started,
         "duration_s": duration_s,           # null while the sweep is still running
         "n_runs": counts,
-        "model": f"models/{MODEL_NAME}.plecs",
+        "model": f"archive/models/{MODEL_NAME}.plecs",
         "script": "scripts/run_candidate_sweep.py",
         "candidates": "config/sweep_candidates.toml",
         "git_commit": git_output("rev-parse", "--short", "HEAD"),

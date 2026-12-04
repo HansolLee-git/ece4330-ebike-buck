@@ -1,6 +1,6 @@
 """Plot the R4 load-step test and print its metrics.
 
-    Input:  results/load_step/load_step_24V.csv  (from models/buck_load_step_r4.plecs)
+    Input:  results/load_step/load_step_24V.csv  (from archive/models/buck_load_step_r4.plecs)
             V_in = 24 V; load 72 ohm -> 9 ohm at 30 ms, 9 ohm -> 72 ohm at 60 ms
     Output: results/load_step/load_step_24V.pdf / .png  (one IEEE column)
     Run:    python results/load_step/plot_load_step.py   (from the repo folder)

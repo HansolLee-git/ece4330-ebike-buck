@@ -18,7 +18,7 @@ from pathlib import Path
 # ----------------------------------------------------------------------------
 MODEL_NAME = "buck_load_step_param"
 REPO_DIR = Path(__file__).resolve().parent.parent
-MODEL_PATH = REPO_DIR / "models" / f"{MODEL_NAME}.plecs"
+MODEL_PATH = REPO_DIR / "archive" / "models" / f"{MODEL_NAME}.plecs"
 
 VIN = 24.0                  # R4 is tested at the nominal battery voltage [V]
 R_LIGHT, R_FULL = 72.0, 9.0                      # [Ohm]

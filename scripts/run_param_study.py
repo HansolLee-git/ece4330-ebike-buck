@@ -33,7 +33,7 @@ AUTHOR = ""
 
 MODEL_NAME = "buck_param"
 REPO_DIR = Path(__file__).resolve().parent.parent
-MODEL_PATH = REPO_DIR / "models" / f"{MODEL_NAME}.plecs"
+MODEL_PATH = REPO_DIR / "archive" / "models" / f"{MODEL_NAME}.plecs"
 RUNS_DIR = REPO_DIR / "data" / "runs"
 
 # Values that stay fixed in every run. The names on the left of the ModelVars
@@ -157,7 +157,7 @@ def write_meta(run_dir, started, n_runs, duration_s=None):
         "started": started,
         "duration_s": duration_s,           # null while the sweep is still running
         "n_runs": n_runs,
-        "model": f"models/{MODEL_NAME}.plecs",
+        "model": f"archive/models/{MODEL_NAME}.plecs",
         "script": "scripts/run_param_study.py",
         "git_commit": git_output("rev-parse", "--short", "HEAD"),
         "fixed": {"Rs": RS, "Vo_ref": VO_REF},
