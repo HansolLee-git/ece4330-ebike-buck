@@ -31,6 +31,7 @@ ece4330-ebike-buck/
 ├── config/        sweep candidate settings
 ├── results/       final simulation exports and the figures made from them
 │   ├── graph_scr/        steady-state figures and metrics (R1–R3)
+│   ├── load_step/        load-step test (R4)
 │   └── loss_estimation/  hand-calculated loss breakdown figure
 ├── bom/           bill of materials
 ├── datasheet/     datasheets of the parts in the BOM
@@ -47,6 +48,7 @@ ece4330-ebike-buck/
 |---|---|---|
 | Frequency and L/C study | `models/buck_param.plecs`, `models/buck_load_step_param.plecs` | `python scripts/run_candidate_sweep.py`, then `python scripts/summarize_candidate_sweep.py` (results of earlier runs: `archive/data/runs/`) |
 | Steady-state waveforms and R1–R3 table | `models/buck_load_step_nonparam.plecs` → `results/loadR9Ohm_rev.csv`, `results/loadR72Ohm_rev.csv` | `python results/graph_scr/plot_sim_results.py` |
+| Load step (R4) | `models/buck_load_step_r4.plecs` (24 V; 72 → 9 Ω at 30 ms, back at 60 ms) → `results/load_step/load_step_24V.csv` | `python results/load_step/plot_load_step.py` |
 | Loss breakdown (hand calculation) | datasheet values in the script | `python scripts/plot_component_losses.py` |
 | Thermal simulation (R6) and efficiency (R5) | `models/buck_thermal.plecs` | open in PLECS, set `Vin` and `Rload` in Simulation Parameters → Initialization, run |
 
