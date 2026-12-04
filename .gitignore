@@ -27,4 +27,4 @@ desktop.ini
 ~$*
 
 # --- Raw simulation exports too large for GitHub (> 100 MB) ----------------
-raw_data/data.csv
+results/data.csv

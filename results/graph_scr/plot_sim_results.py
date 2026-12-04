@@ -1,11 +1,11 @@
 """Re-plot the PLECS steady-state runs so the R1-R3 criteria read at a glance.
 
-    Input:  raw_data/loadR9Ohm_rev.csv   (full load, 2 A)
-            raw_data/loadR72Ohm_rev.csv  (light load, 0.25 A)
+    Input:  results/loadR9Ohm_rev.csv   (full load, 2 A)
+            results/loadR72Ohm_rev.csv  (light load, 0.25 A)
             PLECS scope export: "Time / s", "Vo:Measured voltage", "iL:Measured current"
-    Output: raw_data/graph_scr/<name>.pdf / .png   one figure per load
-            raw_data/graph_scr/metrics.csv          measured values vs limits
-    Run:    python raw_data/graph_scr/plot_sim_results.py   (from the repo folder)
+    Output: results/graph_scr/<name>.pdf / .png   one figure per load
+            results/graph_scr/metrics.csv          measured values vs limits
+    Run:    python results/graph_scr/plot_sim_results.py   (from the repo folder)
     Needs:  pip install matplotlib numpy
 
 What each figure shows

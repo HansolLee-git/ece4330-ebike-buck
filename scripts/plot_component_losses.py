@@ -1,7 +1,7 @@
 """Generate the COMPONENT LOSSES figure for the report.
 
-    Output: docs/report/figures/component_losses.pdf  (vector, for LaTeX)
-            docs/report/figures/component_losses.png  (300 dpi, for slides)
+    Output: results/loss_estimation/component_losses.pdf  (vector, for LaTeX)
+            results/loss_estimation/component_losses.png  (300 dpi, for slides)
     Run:    python scripts/plot_component_losses.py   (from the repo folder)
     Needs:  pip install matplotlib numpy
 
@@ -79,7 +79,7 @@ P_CORE = 11.71e-3         # [W]   core loss, vendor calculator
 # Output capacitor: TDK CAA573X7R1V157M670LJ, 150 uF (TABLE III)
 R_ESR = 2.2e-3            # [Ohm] ESR at f_s
 
-OUT_STEM = Path(__file__).resolve().parent.parent / "docs" / "report" / "figures" / "component_losses"
+OUT_STEM = Path(__file__).resolve().parent.parent / "results" / "loss_estimation" / "component_losses"
 
 
 # ============================================================================

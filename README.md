@@ -1,17 +1,23 @@
 # ECE 4330 — E-Bike Buck Converter
 
-PLECS models, Python sweep scripts, and simulation data for our ECE 4330 design project.
+Synchronous buck converter that supplies an 18 V, 2 A accessory rail from a
+7-cell Li-ion e-bike battery (21–29.4 V), with open-loop battery-voltage feedforward.
+This repository is the **repository package** of the design project: PLECS models,
+calculation scripts, results, bill of materials, datasheets and the AI log.
 
 ---
 
-## The 5 rules
+## Repository package (handout Section 7)
 
-1. **`git pull` before you start working.** Every time.
-2. **Tell the team chat before you edit a `.plecs` file**, and push as soon as you're done.
-   Only one person edits a model at a time.
-3. **To try different values, change the script, not the schematic.**
-4. **Every sweep saves to a new folder** in `data/runs/`. Never overwrite or edit old data.
-5. **Don't put this folder in Dropbox / OneDrive / Google Drive.** GitHub is our shared copy.
+| Item | Where |
+|---|---|
+| PLECS models | `models/` |
+| Calculation and plotting scripts | `scripts/`, `results/graph_scr/` |
+| Simulation results used in the paper | `results/` |
+| Bill of materials | `bom/BOM_group4.xlsx` |
+| Datasheets of the selected parts | `datasheet/` |
+| AI log | `ai_log/` |
+| Final paper and checklist | `docs/final/` |
 
 ---
 
@@ -19,28 +25,63 @@ PLECS models, Python sweep scripts, and simulation data for our ECE 4330 design 
 
 ```
 ece4330-ebike-buck/
-├── models/     PLECS models (.plecs)
-├── scripts/    Python scripts (no extra packages needed)
-├── data/runs/  simulation results, one folder per sweep
-├── reports/    HTML reports made by scripts (not uploaded to GitHub)
-└── docs/       handout, requirements, notes
-    └── final/  reports we submit
+├── models/        PLECS models (.plecs)
+│   └── buck_thermal_example_plecs/   thermal descriptions (.xml) used by buck_thermal_example
+├── scripts/       Python scripts: sweeps, loss estimation, PLECS checks
+├── config/        sweep candidate settings
+├── results/       final simulation exports and the figures made from them
+│   ├── graph_scr/        steady-state figures and metrics (R1–R3)
+│   └── loss_estimation/  hand-calculated loss breakdown figure
+├── bom/           bill of materials
+├── datasheet/     datasheets of the parts in the BOM
+├── docs/          handout, requirements, design notes, schematic figures
+│   ├── figure/    schematics and model figures used in the paper
+│   └── final/     submitted paper and checklist
+├── appendix/      supporting notes (inductor selection)
+├── ai_log/        AI log with index
+└── archive/       earlier sweeps, reports, planning slides and the report draft
 ```
+
+---
+
+## Reproduce the results in the paper
+
+| Paper item | Model / data | Command |
+|---|---|---|
+| Frequency and L/C study | `models/buck_param.plecs`, `models/buck_load_step_param.plecs` | `python scripts/run_candidate_sweep.py`, then `python scripts/summarize_candidate_sweep.py` (results of earlier runs: `archive/data/runs/`) |
+| Steady-state waveforms and R1–R3 table | `models/buck_load_step_nonparam.plecs` → `results/loadR9Ohm_rev.csv`, `results/loadR72Ohm_rev.csv` | `python results/graph_scr/plot_sim_results.py` |
+| Loss breakdown (hand calculation) | datasheet values in the script | `python scripts/plot_component_losses.py` |
+| Thermal simulation (R6) and efficiency (R5) | `models/buck_thermal_example.plecs` | open in PLECS, set `Vin` and `Rload` in Simulation Parameters → Initialization, run |
+
+The scope exports in `results/` were saved from PLECS (Scope → File → Save data as CSV).
+`results/data.csv` (250 MB) is not in Git.
 
 ---
 
 ## Setup (once)
 
-1. Install **PLECS Standalone** (everyone uses the same version: `5.0.x` ← fill in), **Python 3.11+**, and **Git**.
-2. Clone the repo into a normal folder (not Dropbox):
+1. Install **PLECS Standalone 5.0.6**, **Python 3.11+** and **Git**.
+2. `pip install matplotlib numpy` (only for the plotting scripts).
+3. Clone the repo into a normal folder (not Dropbox / OneDrive):
    ```bash
-   git clone https://github.com/<owner>/ece4330-ebike-buck.git
+   git clone https://github.com/HansolLee-git/ece4330-ebike-buck.git
    ```
-3. In PLECS: **Preferences → General → enable RPC interface, port 1080**.
-4. With PLECS open, check the connection:
+4. In PLECS: **Preferences → General → enable RPC interface, port 1080** (needed by the sweep scripts).
+5. With PLECS open, check the connection:
    ```bash
    python scripts/test_plecs.py
    ```
+
+---
+
+## Team rules
+
+1. **`git pull` before you start working.** Every time.
+2. **Tell the team chat before you edit a `.plecs` file**, and push as soon as you're done.
+   Only one person edits a model at a time.
+3. **To try different values, change the script, not the schematic.**
+4. **Every sweep saves to a new folder** in `data/runs/`. Never overwrite or edit old data.
+5. **Don't put this folder in Dropbox / OneDrive / Google Drive.** GitHub is our shared copy.
 
 ---
 
@@ -111,6 +152,8 @@ Anyone can run step 2 on data that is already in the repo, even without PLECS.
 ---
 
 ## Data
+
+> Sweeps from November 2026 were moved to `archive/data/runs/`. New sweeps still write to `data/runs/`.
 
 **One sweep = one folder.** The script creates it automatically as `date_RUN_LABEL_initials`
 (and adds `-2`, `-3`, ... if that name already exists, so nothing is ever overwritten):
