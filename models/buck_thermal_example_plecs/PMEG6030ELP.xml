@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Schottky D1. VF=0.60 V typ @3 A 25C (datasheet); other points estimated, CHECK against Fig. forward current vs forward voltage. No reverse recovery. Rth(j-sp)=12 K/W. -->
+<SemiconductorLibrary
+  xmlns="http://www.plexim.com/xml/semiconductors/"
+  version="1.0">
+  <Package class="Diode" vendor="Nexperia" partnumber="PMEG6030ELP">
+    <SemiconductorData type="Diode">
+      <TurnOnLoss>
+        <CurrentAxis> 0</CurrentAxis>
+        <VoltageAxis> 0</VoltageAxis>
+        <TemperatureAxis> 25</TemperatureAxis>
+        <Energy scale="1">
+          <Temperature>
+            <Voltage> 0</Voltage>
+          </Temperature>
+        </Energy>
+      </TurnOnLoss>
+      <TurnOffLoss>
+        <CurrentAxis> 0</CurrentAxis>
+        <VoltageAxis> 0</VoltageAxis>
+        <TemperatureAxis> 25</TemperatureAxis>
+        <Energy scale="1">
+          <Temperature>
+            <Voltage> 0</Voltage>
+          </Temperature>
+        </Energy>
+      </TurnOffLoss>
+      <ConductionLoss>
+        <CurrentAxis> 0 0.5 1 2 3</CurrentAxis>
+        <TemperatureAxis> 25 125</TemperatureAxis>
+        <VoltageDrop scale="1">
+          <Temperature> 0 0.42 0.47 0.54 0.60</Temperature>
+          <Temperature> 0 0.32 0.38 0.46 0.53</Temperature>
+        </VoltageDrop>
+      </ConductionLoss>
+    </SemiconductorData>
+    <ThermalModel>
+      <Branch type="Cauer">
+        <RCElement R="12" C="1e-5" />
+      </Branch>
+    </ThermalModel>
+  </Package>
+</SemiconductorLibrary>

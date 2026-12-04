@@ -7,12 +7,16 @@
 
 What the figure shows
     A stacked bar chart of the power loss in each component of the
-    synchronous buck at the MOSFET worst case (Vin = 21 V, full load):
+    synchronous buck at the thermal worst case (Vin = 29.4 V, full load):
     one bar per component (HS MOSFET, LS MOSFET, inductor, capacitor), split
     into its loss mechanisms. Each segment shows its value in mW, the bar
     total and its share of the converter loss sit above the bar, and a
     legend above the plot names the mechanisms. Sized for one IEEE column
     (3.5 in wide, 8 pt text): use \\includegraphics[width=\\columnwidth]{...}.
+
+    R_DS(on) is evaluated at each MOSFET's own junction temperature:
+    Tj = Ta + P * R_thJA is iterated until it changes by less than 2 degC
+    (handout Section 5).
 
 How the file is laid out
     1. Inputs        operating point, MOSFET data, inductor/capacitor losses
@@ -25,7 +29,9 @@ Notes
     - Both MOSFETs use the onsemi NVTFS5C680NL datasheet (Rev. 3).
     - Gate drive loss is left out: it heats the gate driver and the gate
       resistance, not the MOSFET.
-    - Inductor and capacitor losses are PLACEHOLDERS until those parts are chosen.
+    - Values follow the report's TABLE III (component parameters used in
+      loss estimation): Codaca SPRH127-820M inductor, TDK
+      CAA573X7R1V157M670LJ output capacitor.
 """
 import math
 from pathlib import Path
@@ -39,8 +45,9 @@ from matplotlib.ticker import MultipleLocator
 # ============================================================================
 # 1. Inputs
 # ============================================================================
-# Operating point: MOSFET worst case (R6)
-V_IN = 21.0        # [V]   input voltage (battery cutoff)
+# Operating point: thermal worst case (R6). Switching loss grows with V_in,
+# so both MOSFETs and the converter total peak at the fully charged pack.
+V_IN = 29.4        # [V]   input voltage (fully charged pack)
 V_O = 18.0         # [V]   output voltage
 I_O = 2.0          # [A]   output current (full load)
 F_S = 200e3        # [Hz]  switching frequency
@@ -48,21 +55,29 @@ L = 82e-6          # [H]   inductance
 
 # MOSFET: onsemi NVTFS5C680NL, same part for HS and LS
 R_DS_ON_25C = 26.5e-3     # [Ohm] max, V_GS = 10 V, T_J = 25 degC
-R_DS_ON_HOT_FACTOR = 1.5  # [-]   R_DS(on) at T_J / at 25 degC. ASSUMED (datasheet Fig. 5)
+R_DS_ON_TC = 0.5 / 100    # [1/degC] R_DS(on) rise per degC above 25 degC: x1.5 at 125 degC. ASSUMED (datasheet Fig. 5)
+T_A = 50.0                # [degC] ambient
+R_TH_JA = 49.0            # [degC/W] junction to ambient, 650 mm^2 2-oz Cu pad
+TJ_TOLERANCE = 2.0        # [degC] stop iterating when Tj changes by less than this
 T_R = 25e-9               # [s]   rise time
 T_F = 23e-9               # [s]   fall time
 V_SD = 0.9                # [V]   body diode forward voltage
 Q_RR = 7.0e-9             # [C]   body diode reverse recovery charge
-T_DEAD = 20e-9            # [s]   dead time per edge. ASSUMED (set by the gate driver)
+T_DEAD = 40.2e-9          # [s]   dead time per edge, same as the PLECS model
 
-# C_oss vs V_DS, read off datasheet Fig. 7. C_oss falls from ~380 pF at 0 V
-# to 161 pF at 25 V, so it is integrated instead of taken at one voltage.
+Q_OSS = 7e-9              # [C]   output charge, 0 to V_in (TABLE III)
+
+# C_oss vs V_DS, read off datasheet Fig. 7. Only used to print a cross-check
+# of Q_OSS: integrating it from 0 to V_in gives the charge directly.
 COSS_V = [0, 1, 2, 5, 10, 15, 20, 25, 30, 40, 50, 60]                    # [V]
 COSS_PF = [380, 320, 295, 265, 228, 200, 175, 155, 135, 105, 80, 68]     # [pF]
 
-# Inductor and capacitor: PLACEHOLDER losses [W]
-INDUCTOR_LOSSES = {"DCR": 0.20, "Core": 0.08}   # DCR * I_L,rms^2 and core loss
-CAPACITOR_LOSSES = {"ESR": 0.01}                # ESR * I_C,rms^2
+# Inductor: Codaca SPRH127-820M (TABLE III)
+R_DCR = 143e-3            # [Ohm] DC resistance, max
+P_CORE = 11.71e-3         # [W]   core loss, vendor calculator
+
+# Output capacitor: TDK CAA573X7R1V157M670LJ, 150 uF (TABLE III)
+R_ESR = 2.2e-3            # [Ohm] ESR at f_s
 
 OUT_STEM = Path(__file__).resolve().parent.parent / "docs" / "report" / "figures" / "component_losses"
 
@@ -162,6 +177,40 @@ def ls_mosfet_losses(V_in, f_s, D, I_valley, I_peak, R_ds_on, V_sd, Q_rr, t_dead
     }
 
 
+def r_ds_on_at(T_j):
+    """R_DS(on) [Ohm] at junction temperature T_j [degC]."""
+    return R_DS_ON_25C * (1 + R_DS_ON_TC * (T_j - 25))
+
+
+def iterate_tj(losses_at):
+    """Solve Tj = Ta + P(R_DS(on)(Tj)) * R_thJA by fixed-point iteration.
+
+    `losses_at(R_ds_on)` returns the loss dict for a given R_DS(on).
+    Returns (losses, T_j) once T_j changes by less than TJ_TOLERANCE.
+    """
+    T_j = T_A + 25                      # first guess
+    for _ in range(20):
+        losses = losses_at(r_ds_on_at(T_j))
+        T_new = T_A + sum(losses.values()) * R_TH_JA
+        if abs(T_new - T_j) < TJ_TOLERANCE:
+            return losses, T_new
+        T_j = T_new
+    raise RuntimeError("Tj iteration did not converge")
+
+
+def inductor_losses(I_o, I_valley, I_peak, R_dcr, P_core):
+    """Inductor losses [W]: copper (I_L,rms^2 * DCR) and core (vendor calculator)."""
+    ripple = I_peak - I_valley
+    I_rms_sq = I_o**2 + ripple**2 / 12          # DC plus triangular ripple
+    return {"DCR": I_rms_sq * R_dcr, "Core": P_core}
+
+
+def capacitor_losses(I_valley, I_peak, R_esr):
+    """Output capacitor ESR loss [W]: it carries only the triangular ripple."""
+    ripple = I_peak - I_valley
+    return {"ESR": ripple**2 / 12 * R_esr}
+
+
 # ============================================================================
 # 4. Plotting
 # ============================================================================
@@ -191,6 +240,11 @@ def plot_losses(component_losses, out_stem):
     plt.close(fig)
 
 
+def mW_text(value_mW):
+    """Value label in mW: whole numbers, or '<1' for a loss too small to round."""
+    return f"{value_mW:.0f}" if value_mW >= 1 else "<1"
+
+
 def draw_bar(fig, ax, x, losses, total_share):
     """One stacked bar at x: segments, their values, and the total on top."""
     renderer = fig.canvas.get_renderer()
@@ -207,13 +261,13 @@ def draw_bar(fig, ax, x, losses, total_share):
         centre = bottom + loss_mW / 2
 
         # Value inside the segment, if it fits
-        label = ax.text(x, centre, f"{loss_mW:.0f}", ha="center", va="center", color=style["text"])
+        label = ax.text(x, centre, mW_text(loss_mW), ha="center", va="center", color=style["text"])
         if style["hatch"]:   # solid patch behind the text so the hatch does not cross it
             label.set_bbox({"facecolor": style["color"], "edgecolor": "none", "pad": 0.5})
         box = label.get_window_extent(renderer)
         if box.width > 0.9 * bar_px or box.height > 0.9 * loss_mW * px_per_mW:
             label.remove()
-            too_small.append((centre, f"{loss_mW:.0f}"))
+            too_small.append((centre, mW_text(loss_mW)))
         bottom += loss_mW
 
     # Values of small segments: right of the bar with leader lines, pushed
@@ -229,8 +283,13 @@ def draw_bar(fig, ax, x, losses, total_share):
 
     # Total and share of the converter loss above the bar
     share = 100 * total_share
-    share_text = f"{share:.0f}%" if share >= 10 else f"{share:.1f}%"
-    ax.text(x, bottom + 0.02 * ax.get_ylim()[1], f"{bottom:.0f} mW\n({share_text})",
+    if share >= 10:
+        share_text = f"{share:.0f}%"
+    elif share >= 0.1:
+        share_text = f"{share:.1f}%"
+    else:
+        share_text = "<0.1%"
+    ax.text(x, bottom + 0.02 * ax.get_ylim()[1], f"{mW_text(bottom)} mW\n({share_text})",
             ha="center", va="bottom", color=INK, fontweight="bold", linespacing=1.0)
 
 
@@ -270,20 +329,24 @@ def style_axes(ax, components):
 # ============================================================================
 def main():
     D, I_valley, I_peak = buck_currents(V_IN, V_O, I_O, F_S, L)
-    R_ds_on_hot = R_DS_ON_25C * R_DS_ON_HOT_FACTOR
-    Q_oss = output_charge(V_IN, COSS_V, COSS_PF)
+    Q_oss = Q_OSS
+    hs, T_j_hs = iterate_tj(lambda R: hs_mosfet_losses(V_IN, F_S, D, I_valley, I_peak, R,
+                                                       t_r=T_R, t_f=T_F, Q_oss=Q_oss))
+    ls, T_j_ls = iterate_tj(lambda R: ls_mosfet_losses(V_IN, F_S, D, I_valley, I_peak, R,
+                                                       V_sd=V_SD, Q_rr=Q_RR, t_dead=T_DEAD))
+    print(f"Tj HS = {T_j_hs:.1f} degC (R_DS(on) x{r_ds_on_at(T_j_hs) / R_DS_ON_25C:.2f}), "
+          f"Tj LS = {T_j_ls:.1f} degC (R_DS(on) x{r_ds_on_at(T_j_ls) / R_DS_ON_25C:.2f})")
 
     component_losses = {
-        "HS MOSFET": hs_mosfet_losses(V_IN, F_S, D, I_valley, I_peak, R_ds_on_hot,
-                                      t_r=T_R, t_f=T_F, Q_oss=Q_oss),
-        "LS MOSFET": ls_mosfet_losses(V_IN, F_S, D, I_valley, I_peak, R_ds_on_hot,
-                                      V_sd=V_SD, Q_rr=Q_RR, t_dead=T_DEAD),
-        "Inductor": INDUCTOR_LOSSES,
-        "Capacitor": CAPACITOR_LOSSES,
+        "HS MOSFET": hs,
+        "LS MOSFET": ls,
+        "Inductor": inductor_losses(I_O, I_valley, I_peak, R_DCR, P_CORE),
+        "Capacitor": capacitor_losses(I_valley, I_peak, R_ESR),
     }
 
     print(f"D = {D:.3f}, I_valley = {I_valley:.3f} A, I_peak = {I_peak:.3f} A, "
-          f"Q_oss({V_IN:.0f} V) = {Q_oss * 1e9:.2f} nC")
+          f"Q_oss = {Q_oss * 1e9:.2f} nC "
+          f"(C_oss curve 0-{V_IN:.0f} V gives {output_charge(V_IN, COSS_V, COSS_PF) * 1e9:.2f} nC)")
     for component, losses in component_losses.items():
         parts = ", ".join(f"{m} {p * 1e3:.1f} mW" for m, p in losses.items())
         print(f"{component:<10} {sum(losses.values()) * 1e3:7.1f} mW  ({parts})")

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Body diode of the high-side MOSFET. VSD=0.9 V @10 A 25C, 0.8 V @10 A 125C (datasheet); low-current points estimated. Qrr=7 nC ignored. -->
+<SemiconductorLibrary
+  xmlns="http://www.plexim.com/xml/semiconductors/"
+  version="1.0">
+  <Package class="Diode" vendor="onsemi" partnumber="NVTFS5C680NL body diode">
+    <SemiconductorData type="Diode">
+      <TurnOnLoss>
+        <CurrentAxis> 0</CurrentAxis>
+        <VoltageAxis> 0</VoltageAxis>
+        <TemperatureAxis> 25</TemperatureAxis>
+        <Energy scale="1">
+          <Temperature>
+            <Voltage> 0</Voltage>
+          </Temperature>
+        </Energy>
+      </TurnOnLoss>
+      <TurnOffLoss>
+        <CurrentAxis> 0</CurrentAxis>
+        <VoltageAxis> 0</VoltageAxis>
+        <TemperatureAxis> 25</TemperatureAxis>
+        <Energy scale="1">
+          <Temperature>
+            <Voltage> 0</Voltage>
+          </Temperature>
+        </Energy>
+      </TurnOffLoss>
+      <ConductionLoss>
+        <CurrentAxis> 0 1 2 4 10</CurrentAxis>
+        <TemperatureAxis> 25 125</TemperatureAxis>
+        <VoltageDrop scale="1">
+          <Temperature> 0 0.70 0.74 0.80 0.90</Temperature>
+          <Temperature> 0 0.55 0.60 0.67 0.80</Temperature>
+        </VoltageDrop>
+      </ConductionLoss>
+    </SemiconductorData>
+    <ThermalModel>
+      <Branch type="Cauer">
+        <RCElement R="7.32" C="1e-5" />
+      </Branch>
+    </ThermalModel>
+  </Package>
+</SemiconductorLibrary>

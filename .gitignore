@@ -21,3 +21,10 @@ desktop.ini
 
 # --- Office lock files (created while a .docx/.pptx/.xlsx is open) ----------
 ~$*
+
+# --- PLECS / Office temporary files -----------------------------------------
+*.autosave
+~$*
+
+# --- Raw simulation exports too large for GitHub (> 100 MB) ----------------
+raw_data/data.csv

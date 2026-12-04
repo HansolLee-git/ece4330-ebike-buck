@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Low-side (synchronous) switch. Turns on/off at ~0 V (D1 conducts in dead time), so switching energies are 0. Conduction same as HS. -->
+<SemiconductorLibrary
+  xmlns="http://www.plexim.com/xml/semiconductors/"
+  version="1.0">
+  <Package class="MOSFET" vendor="onsemi" partnumber="NVTFS5C680NL">
+    <SemiconductorData type="MOSFET">
+      <TurnOnLoss>
+        <CurrentAxis> 0</CurrentAxis>
+        <VoltageAxis> 0</VoltageAxis>
+        <TemperatureAxis> 25</TemperatureAxis>
+        <Energy scale="1">
+          <Temperature>
+            <Voltage> 0</Voltage>
+          </Temperature>
+        </Energy>
+      </TurnOnLoss>
+      <TurnOffLoss>
+        <CurrentAxis> 0</CurrentAxis>
+        <VoltageAxis> 0</VoltageAxis>
+        <TemperatureAxis> 25</TemperatureAxis>
+        <Energy scale="1">
+          <Temperature>
+            <Voltage> 0</Voltage>
+          </Temperature>
+        </Energy>
+      </TurnOffLoss>
+      <ConductionLoss>
+        <CurrentAxis> 0 1 2 4 8</CurrentAxis>
+        <TemperatureAxis> 25 125</TemperatureAxis>
+        <VoltageDrop scale="1">
+          <Temperature> 0 0.0265 0.053 0.106 0.212</Temperature>
+          <Temperature> 0 0.03975 0.0795 0.159 0.318</Temperature>
+        </VoltageDrop>
+      </ConductionLoss>
+    </SemiconductorData>
+    <ThermalModel>
+      <Branch type="Cauer">
+        <RCElement R="7.32" C="1e-5" />
+      </Branch>
+    </ThermalModel>
+  </Package>
+</SemiconductorLibrary>

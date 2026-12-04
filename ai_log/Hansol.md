@@ -1,1 +1,7 @@
 Used AI model: GPT 6.2, Opus 5.5 
+### PLECS steady-state result figures (2026-12-04, Claude)
+
+- **Asked:** Re-plot the PLECS scope exports (`raw_data/loadR9Ohm.csv`, `raw_data/loadR72Ohm.csv`) so R1–R3 compliance is visible at a glance, sized for one column of a two-column paper; move the per-criterion margins into a LaTeX table.
+- **Output:** `raw_data/graph_scr/plot_sim_results.py` → `sim_full_load.pdf/.png`, `sim_light_load.pdf/.png` (3.5 in wide, 8 pt text, 6.5 pt limit labels) and `metrics.csv`. Panels: (a) V_o with the R1 band (18 V ± 5 %), (b) i_L, (c) i_L ripple inside the R3 envelope (0.6 A p-p), (d) V_o ripple with the R2 limit noted as off scale. Metrics use the last 2 ms of each V_in segment; the first 3 ms (start-up) are not judged. Also a LaTeX table (`tab:sim_criteria`) and figure captions. Worst cases, all at V_in = 29.4 V: R1 −3.7 % (74 % of limit, full load), R2 0.79 mV (0.4 %, light load), R3 0.30 A (50 %).
+- **Checked:** Switching period in the data is 5 µs (f_s = 200 kHz). i_L ripple ratios across segments (1 : 1.76 : 2.73) are consistent with V_in = 21/24/29.4 V. Rendered figures inspected for clipped or overlapping labels. ☐ V_in step times (15 ms, 30 ms) and values confirmed in the PLECS model. ☐ Table values cross-checked against `metrics.csv` after any re-run.
+- **Corrected:** ☐ Explain in the text why V_o falls as V_in rises (17.55 → 17.33 V at full load; open-loop feedforward with losses). ☐ Table footnote: the R2 worst case is at light load, so say "all worst cases at V_in = 29.4 V", not "at full load".
