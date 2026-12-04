@@ -30,7 +30,7 @@ The load enters the CCM formulas not at all, but the DCM formulas through Vo,dcm
 and Iout. Ideal, lossless converter (no switch or diode drop, no pack resistance).
 
 Output: one HTML report, reports/buck_report.html (the same file as
-run_buck_test.py, so running either script replaces the other's report).
+archive/scripts/run_buck_test.py, so running either script replaces the other's report).
 Nothing else is saved. Uses the standard library only.
 """
 import html

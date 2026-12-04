@@ -3,15 +3,15 @@ Plecs {
   Version       "5.0"
   CircuitModel  "ContStateSpace"
   StartTime     "0.0"
-  TimeSpan      "0.01"
+  TimeSpan      "0.04"
   Timeout       ""
   Solver        "auto"
-  MaxStep       "1e-3"
+  MaxStep       "5e-7"
   InitStep      "-1"
   FixedStep     "1e-3"
   Refine        "1"
   ZCStepSize    "1e-9"
-  RelTol        "1e-3"
+  RelTol        "1e-4"
   AbsTol        "-1"
   TurnOnThreshold "0"
   NonIdealSwitchResistance "1"
@@ -80,9 +80,17 @@ Plecs {
   NetlistParserDetails "2"
   InvalidNetlistFunctionEvaluationMsg "1"
   IncompatibleInitialConditionMsg "2"
+  Terminal {
+    Type          Output
+    Index         "1"
+  }
+  Terminal {
+    Type          Output
+    Index         "2"
+  }
   Schematic {
-    Location      [0, 24; 1728, 991]
-    ZoomFactor    1.14437
+    Location      [-119, 69; 1609, 1036]
+    ZoomFactor    1.18273
     SliderPosition [0, 0]
     ShowBrowser   off
     BrowserWidth  100
@@ -90,7 +98,7 @@ Plecs {
       Type          Resistor
       Name          "Rs"
       Show          on
-      Position      [510, 340]
+      Position      [510, 330]
       Direction     up
       Flipped       off
       LabelPosition east
@@ -102,9 +110,9 @@ Plecs {
     }
     Component {
       Type          Capacitor
-      Name          "C = 150 uF"
+      Name          "C"
       Show          on
-      Position      [940, 335]
+      Position      [945, 355]
       Direction     down
       Flipped       on
       LabelPosition west
@@ -121,9 +129,9 @@ Plecs {
     }
     Component {
       Type          Resistor
-      Name          "High Load\n9 Ohms"
+      Name          "Rload"
       Show          on
-      Position      [995, 380]
+      Position      [1020, 380]
       Direction     up
       Flipped       off
       LabelPosition east
@@ -135,15 +143,15 @@ Plecs {
     }
     Component {
       Type          Inductor
-      Name          "L = 82 uH"
+      Name          "L"
       Show          on
-      Position      [805, 310]
+      Position      [915, 310]
       Direction     left
       Flipped       off
       LabelPosition north
       Parameter {
         Variable      "L"
-        Value         "82e-6"
+        Value         "120e-6"
         Show          off
       }
       Parameter {
@@ -165,41 +173,41 @@ Plecs {
       Type          Voltmeter
       Name          "Vo"
       Show          on
-      Position      [1155, 355]
+      Position      [1135, 355]
       Direction     up
       Flipped       off
       LabelPosition west
     }
     Component {
       Type          Scope
-      Name          "Scope to Verify Ripples are Limited"
+      Name          "Scope"
       Show          on
-      Position      [1065, 240]
+      Position      [1215, 380]
       Direction     up
       Flipped       off
       LabelPosition south
       Frame         [-15, -15; 15, 15]
-      Location      [805, 162; 1364, 666]
-      State         "AAAA/wAAAAD9AAAAAgAAAAEAAAC0AAACVPwCAAAAA/sAAAAQAFoAbwBvA"
+      Location      [-3387, 646; -1658, 1635]
+      State         "AAAA/wAAAAD9AAAAAgAAAAEAAAAAAAAAAPwCAAAAA/sAAAAQAFoAbwBvA"
 "G0AQQByAGUAYQAAAAAA/////wAAAFgA////+wAAABQAUwBhAHYAZQBkAFYAaQBlAHcAcwAAAAAA//"
-"///wAAAGIA////+wAAAAwAVAByAGEAYwBlAHMAAAAANAAAANsAAABiAP///wAAAAMAAAIvAAAAgvw"
-"BAAAAAfsAAAAUAEQAYQB0AGEAVwBpAGQAZwBlAHQBAAAAAAAAAi8AAABEAP///wAAAi8AAAFRAAAA"
+"///wAAAGIA////+wAAAAwAVAByAGEAYwBlAHMAAAAAAP////8AAABiAP///wAAAAMAAAbBAAAAgvw"
+"BAAAAAfsAAAAUAEQAYQB0AGEAVwBpAGQAZwBlAHQBAAAAAAAABsEAAABEAP///wAABsEAAAM2AAAA"
 "BAAAAAQAAAAIAAAACPwAAAABAAAAAgAAAAEAAAAOAFQAbwBvAGwAQgBhAHIBAAAAAP////8AAAAAA"
 "AAAAA=="
       SavedViews    "AAAAAgAAAAA="
-      HeaderState   "{\"DefaultSecSize\":100,\"FirstSecSize\":169,\"Labels\":["
-"\"Min\",\"Max\",\"Mean\"],\"VisualIdxs\":[5,6,8]}"
+      HeaderState   "{\"DefaultSecSize\":0,\"FirstSecSize\":169,\"Labels\":[],"
+"\"VisualIdxs\":[]}"
       PlotPalettes  "AAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
 "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
       Axes          "2"
       TimeRange     "0"
       ScrollingMode "1"
       SingleTimeAxis "1"
-      Open          "1"
+      Open          "0"
       Ts            "-1"
       SampleLimit   "0"
       XAxisLabel    "Time / s"
-      ShowLegend    "2"
+      ShowLegend    "1"
       Axis {
         Name          ""
         AutoScale     1
@@ -251,6 +259,44 @@ Plecs {
       }
     }
     Component {
+      Type          Output
+      Name          "Out_Vo"
+      Show          on
+      Position      [1260, 245]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Index"
+        Value         "1"
+        Show          on
+      }
+      Parameter {
+        Variable      "Width"
+        Value         "-1"
+        Show          off
+      }
+    }
+    Component {
+      Type          Output
+      Name          "Out_iL"
+      Show          on
+      Position      [1260, 280]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Index"
+        Value         "2"
+        Show          on
+      }
+      Parameter {
+        Variable      "Width"
+        Value         "-1"
+        Show          off
+      }
+    }
+    Component {
       Type          Mosfet
       Name          "HS MOSFET"
       Show          on
@@ -291,7 +337,7 @@ Plecs {
     }
     Component {
       Type          Mosfet
-      Name          "LS MOSFET\n26.5mOhm \nOn Resistance"
+      Name          "LS MOSFET"
       Show          on
       Position      [735, 430]
       Direction     up
@@ -330,9 +376,9 @@ Plecs {
     }
     Component {
       Type          LogicalOperator
-      Name          "--"
+      Name          "Logical\nOperator"
       Show          on
-      Position      [620, 385]
+      Position      [645, 385]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -350,9 +396,9 @@ Plecs {
     Component {
       Type          Reference
       SrcComponent  "Components/Control/Delays/Turn-on Delay"
-      Name          "Dead Time \n= 40.2 nS"
+      Name          "Turn-on Delay"
       Show          on
-      Position      [675, 385]
+      Position      [695, 385]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -364,7 +410,7 @@ Plecs {
       }
       Parameter {
         Variable      "T_d"
-        Value         "40.2e-9"
+        Value         "42e-9"
         Show          off
       }
       Parameter {
@@ -390,29 +436,29 @@ Plecs {
     }
     Component {
       Type          Resistor
-      Name          "ESR = 2.2 mOhms"
+      Name          "R1"
       Show          on
-      Position      [940, 380]
-      Direction     down
-      Flipped       on
-      LabelPosition west
+      Position      [945, 385]
+      Direction     up
+      Flipped       off
+      LabelPosition east
       Parameter {
         Variable      "R"
-        Value         "0.0022"
+        Value         "2.2e-3"
         Show          off
       }
     }
     Component {
       Type          Diode
-      Name          "LS Body Diode"
+      Name          "D1"
       Show          on
-      Position      [830, 430]
+      Position      [810, 430]
       Direction     down
       Flipped       off
       LabelPosition east
       Parameter {
         Variable      "Vf"
-        Value         "0.9"
+        Value         "0.74"
         Show          off
       }
       Parameter {
@@ -461,7 +507,7 @@ Plecs {
       LabelPosition south
       Parameter {
         Variable      "Vf"
-        Value         "0.9"
+        Value         "0.74"
         Show          off
       }
       Parameter {
@@ -504,7 +550,7 @@ Plecs {
       Type          VoltageSource
       Name          "V"
       Show          on
-      Position      [510, 395]
+      Position      [510, 385]
       Direction     down
       Flipped       on
       LabelPosition east
@@ -523,14 +569,14 @@ Plecs {
       Type          Constant
       Name          "Constant"
       Show          on
-      Position      [510, 230]
+      Position      [365, 385]
       Direction     right
       Flipped       off
       LabelPosition south
       Frame         [-10, -10; 10, 10]
       Parameter {
         Variable      "Value"
-        Value         "29.4"
+        Value         "21"
         Show          off
       }
       Parameter {
@@ -541,15 +587,15 @@ Plecs {
     }
     Component {
       Type          Step
-      Name          "Step to 24V"
+      Name          "Step"
       Show          on
-      Position      [510, 170]
+      Position      [365, 340]
       Direction     right
       Flipped       off
       LabelPosition south
       Parameter {
         Variable      "Time"
-        Value         "0.5"
+        Value         "15e-3"
         Show          off
       }
       Parameter {
@@ -572,7 +618,7 @@ Plecs {
       Type          Sum
       Name          "Sum1"
       Show          off
-      Position      [575, 200]
+      Position      [430, 370]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -599,15 +645,15 @@ Plecs {
     }
     Component {
       Type          Step
-      Name          "Step to 29.4V"
+      Name          "Step1"
       Show          on
-      Position      [510, 110]
+      Position      [365, 280]
       Direction     right
       Flipped       off
       LabelPosition south
       Parameter {
         Variable      "Time"
-        Value         "1.0"
+        Value         "30e-3"
         Show          off
       }
       Parameter {
@@ -631,7 +677,7 @@ Plecs {
       SrcComponent  "Components/Control/Modulators/Sawtooth PWM"
       Name          "Sawtooth PWM"
       Show          on
-      Position      [740, 575]
+      Position      [620, 195]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -648,7 +694,7 @@ Plecs {
       }
       Parameter {
         Variable      "fc"
-        Value         "200000"
+        Value         "200e3"
         Show          off
       }
       Parameter {
@@ -681,18 +727,18 @@ Plecs {
       Type          Saturation
       Name          "Saturation"
       Show          on
-      Position      [675, 575]
+      Position      [555, 195]
       Direction     right
       Flipped       off
       LabelPosition south
       Parameter {
         Variable      "UpperLimit"
-        Value         "0.98"
+        Value         "0.95"
         Show          off
       }
       Parameter {
         Variable      "LowerLimit"
-        Value         "0.02"
+        Value         "0.05"
         Show          off
       }
     }
@@ -700,7 +746,7 @@ Plecs {
       Type          Product
       Name          "Product"
       Show          off
-      Position      [610, 575]
+      Position      [490, 195]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -729,16 +775,74 @@ Plecs {
       Type          Voltmeter
       Name          "Vm1"
       Show          on
-      Position      [560, 385]
+      Position      [575, 385]
       Direction     up
       Flipped       off
       LabelPosition west
     }
     Component {
+      Type          Scope
+      Name          "Scope1"
+      Show          on
+      Position      [555, 130]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Frame         [-15, -15; 15, 15]
+      Location      [-71, 58; 1575, 995]
+      State         "AAAA/wAAAAD9AAAAAgAAAAEAAAAAAAAAAPwCAAAAA/sAAAAQAFoAbwBvA"
+"G0AQQByAGUAYQAAAAAA/////wAAADAA////+wAAABQAUwBhAHYAZQBkAFYAaQBlAHcAcwAAAAAA//"
+"///wAAAGIA////+wAAAAwAVAByAGEAYwBlAHMAAAAAAP////8AAABiAP///wAAAAMAAAZuAAAAVvw"
+"BAAAAAfsAAAAUAEQAYQB0AGEAVwBpAGQAZwBlAHQBAAAAAAAABm4AAABEAP///wAABm4AAAMuAAAA"
+"BAAAAAQAAAAIAAAACPwAAAABAAAAAgAAAAEAAAAOAFQAbwBvAGwAQgBhAHIBAAAAAP////8AAAAAA"
+"AAAAA=="
+      SavedViews    "AAAAAgAAAAA="
+      HeaderState   "{\"DefaultSecSize\":0,\"FirstSecSize\":105,\"Labels\":[],"
+"\"VisualIdxs\":[]}"
+      PlotPalettes  "AAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      Axes          "1"
+      TimeRange     "0.0"
+      ScrollingMode "1"
+      SingleTimeAxis "1"
+      Open          "0"
+      Ts            "-1"
+      SampleLimit   "0"
+      XAxisLabel    "Time / s"
+      ShowLegend    "1"
+      Axis {
+        Name          ""
+        AutoScale     1
+        MinValue      0
+        MaxValue      1
+        Signals       {}
+        SignalTypes   [ ]
+        Untangle      0
+        KeepBaseline  off
+        BaselineValue 0
+      }
+      Fourier {
+        SingleXAxis       on
+        AxisLabel         "Frequency / Hz"
+        Scaling           0
+        PhaseDisplay      0
+        ShowFourierLegend off
+        Axis {
+          Name          ""
+          AutoScale     1
+          MinValue      0
+          MaxValue      1
+          Signals       {}
+          Untangle      0
+          KeepBaseline  off
+          BaselineValue 0
+        }
+      }
+    }
+    Component {
       Type          Constant
       Name          "Constant1"
       Show          on
-      Position      [565, 550]
+      Position      [400, 170]
       Direction     right
       Flipped       off
       LabelPosition south
@@ -756,251 +860,99 @@ Plecs {
     }
     Component {
       Type          Resistor
-      Name          "DCR = 143 mOhms"
+      Name          "R2"
       Show          on
-      Position      [885, 310]
-      Direction     left
-      Flipped       on
-      LabelPosition north
+      Position      [840, 310]
+      Direction     right
+      Flipped       off
+      LabelPosition south
       Parameter {
         Variable      "R"
-        Value         "0.143"
-        Show          off
-      }
-    }
-    Component {
-      Type          Resistor
-      Name          "Light Load\n72 Ohms"
-      Show          on
-      Position      [1075, 380]
-      Direction     up
-      Flipped       off
-      LabelPosition east
-      Parameter {
-        Variable      "R"
-        Value         "72"
-        Show          off
-      }
-    }
-    Component {
-      Type          Switch2
-      Name          "S2"
-      Show          on
-      Position      [1040, 430]
-      Direction     down
-      Flipped       off
-      LabelPosition east
-      Parameter {
-        Variable      "s_init"
-        Value         "0"
-        Show          off
-      }
-      Parameter {
-        Variable      "SwitchModel"
-        Value         "1"
-        Show          off
-      }
-      Parameter {
-        Variable      "f_grid"
-        Value         "0"
-        Show          off
-      }
-    }
-    Component {
-      Type          Step
-      Name          "Step2"
-      Show          on
-      Position      [910, 515]
-      Direction     right
-      Flipped       off
-      LabelPosition south
-      Parameter {
-        Variable      "Time"
-        Value         "0"
-        Show          off
-      }
-      Parameter {
-        Variable      "Before"
-        Value         "0"
-        Show          off
-      }
-      Parameter {
-        Variable      "After"
-        Value         "1"
-        Show          off
-      }
-      Parameter {
-        Variable      "DataType"
-        Value         "10"
-        Show          off
-      }
-    }
-    Component {
-      Type          Sum
-      Name          "Sum2"
-      Show          off
-      Position      [1010, 525]
-      Direction     up
-      Flipped       off
-      LabelPosition south
-      Parameter {
-        Variable      "IconShape"
-        Value         "1"
-        Show          off
-      }
-      Parameter {
-        Variable      "Inputs"
-        Value         "+++"
-        Show          off
-      }
-      Parameter {
-        Variable      "DataType"
-        Value         "11"
-        Show          off
-      }
-      Parameter {
-        Variable      "DataTypeOverflowMode"
-        Value         "1"
-        Show          off
-      }
-    }
-    Component {
-      Type          Step
-      Name          "Step3"
-      Show          on
-      Position      [910, 565]
-      Direction     right
-      Flipped       off
-      LabelPosition south
-      Parameter {
-        Variable      "Time"
-        Value         "0.75"
-        Show          off
-      }
-      Parameter {
-        Variable      "Before"
-        Value         "0"
-        Show          off
-      }
-      Parameter {
-        Variable      "After"
-        Value         "-1"
-        Show          off
-      }
-      Parameter {
-        Variable      "DataType"
-        Value         "10"
-        Show          off
-      }
-    }
-    Component {
-      Type          Step
-      Name          "Step4"
-      Show          on
-      Position      [910, 615]
-      Direction     right
-      Flipped       off
-      LabelPosition south
-      Parameter {
-        Variable      "Time"
-        Value         "1.25"
-        Show          off
-      }
-      Parameter {
-        Variable      "Before"
-        Value         "0"
-        Show          off
-      }
-      Parameter {
-        Variable      "After"
-        Value         "1"
-        Show          off
-      }
-      Parameter {
-        Variable      "DataType"
-        Value         "10"
+        Value         "143e-3"
         Show          off
       }
     }
     Connection {
       Type          Wire
-      SrcComponent  "High Load\n9 Ohms"
-      SrcTerminal   1
-      Points        [995, 310]
+      SrcComponent  "L"
+      SrcTerminal   2
+      Points        [945, 310]
       Branch {
-        Points        [940, 310]
-        Branch {
-          DstComponent  "C = 150 uF"
-          DstTerminal   1
-        }
-        Branch {
-          DstComponent  "DCR = 143 mOhms"
-          DstTerminal   1
-        }
+        DstComponent  "C"
+        DstTerminal   1
       }
       Branch {
-        Points        [1075, 310]
+        Points        [1020, 310]
         Branch {
-          Points        [1155, 310]
+          Points        [1135, 310]
           DstComponent  "Vo"
           DstTerminal   1
         }
         Branch {
-          DstComponent  "Light Load\n72 Ohms"
+          DstComponent  "Rload"
           DstTerminal   1
         }
       }
     }
     Connection {
-      Type          Wire
-      SrcComponent  "iL"
-      SrcTerminal   2
-      DstComponent  "L = 82 uH"
-      DstTerminal   1
+      Type          Signal
+      SrcComponent  "Vo"
+      SrcTerminal   3
+      Points        [1155, 355; 1155, 350]
+      Branch {
+        Points        [1170, 350; 1170, 375]
+        DstComponent  "Scope"
+        DstTerminal   1
+      }
+      Branch {
+        Points        [1155, 245]
+        DstComponent  "Out_Vo"
+        DstTerminal   1
+      }
     }
     Connection {
       Type          Signal
-      SrcComponent  "Dead Time \n= 40.2 nS"
+      SrcComponent  "Turn-on Delay"
       SrcTerminal   2
-      Points        [715, 385; 715, 395; 700, 395]
-      DstComponent  "LS MOSFET\n26.5mOhm \nOn Resistance"
+      Points        [700, 385]
+      DstComponent  "LS MOSFET"
       DstTerminal   3
     }
     Connection {
       Type          Signal
-      SrcComponent  "--"
+      SrcComponent  "Logical\nOperator"
       SrcTerminal   1
-      DstComponent  "Dead Time \n= 40.2 nS"
+      DstComponent  "Turn-on Delay"
       DstTerminal   1
     }
     Connection {
       Type          Wire
-      SrcComponent  "ESR = 2.2 mOhms"
+      SrcComponent  "R1"
       SrcTerminal   1
-      DstComponent  "C = 150 uF"
+      DstComponent  "C"
       DstTerminal   2
     }
     Connection {
       Type          Wire
-      SrcComponent  "ESR = 2.2 mOhms"
+      SrcComponent  "R1"
       SrcTerminal   2
-      Points        [940, 470]
+      Points        [945, 470]
       Branch {
         Points        [735, 470]
         Branch {
-          Points        [735, 460]
+          Points        [735, 450]
           Branch {
-            DstComponent  "LS MOSFET\n26.5mOhm \nOn Resistance"
+            DstComponent  "LS MOSFET"
             DstTerminal   2
           }
           Branch {
-            Points        [830, 460]
-            DstComponent  "LS Body Diode"
+            Points        [810, 450]
+            DstComponent  "D1"
             DstTerminal   1
           }
         }
         Branch {
-          Points        [560, 470]
+          Points        [575, 470]
           Branch {
             Points        [510, 470]
             DstComponent  "V"
@@ -1013,21 +965,21 @@ Plecs {
         }
       }
       Branch {
-        Points        [1040, 470]
+        Points        [1020, 470]
         Branch {
-          Points        [1155, 470]
+          Points        [1135, 470]
           DstComponent  "Vo"
           DstTerminal   2
         }
         Branch {
-          DstComponent  "S2"
-          DstTerminal   1
+          DstComponent  "Rload"
+          DstTerminal   2
         }
       }
     }
     Connection {
       Type          Wire
-      SrcComponent  "LS MOSFET\n26.5mOhm \nOn Resistance"
+      SrcComponent  "LS MOSFET"
       SrcTerminal   1
       Points        [735, 405]
       Branch {
@@ -1050,8 +1002,8 @@ Plecs {
         }
       }
       Branch {
-        Points        [830, 405]
-        DstComponent  "LS Body Diode"
+        Points        [810, 405]
+        DstComponent  "D1"
         DstTerminal   2
       }
     }
@@ -1061,9 +1013,8 @@ Plecs {
       SrcTerminal   1
       Points        [640, 310]
       Branch {
-        Points        [560, 310]
+        Points        [575, 310]
         Branch {
-          Points        [510, 310]
           DstComponent  "Rs"
           DstTerminal   1
         }
@@ -1089,7 +1040,7 @@ Plecs {
       Type          Signal
       SrcComponent  "Constant"
       SrcTerminal   1
-      Points        [535, 230; 535, 210]
+      Points        [390, 385; 390, 380]
       DstComponent  "Sum1"
       DstTerminal   4
     }
@@ -1102,116 +1053,102 @@ Plecs {
     }
     Connection {
       Type          Signal
-      SrcComponent  "Constant1"
-      SrcTerminal   1
-      DstComponent  "Product"
-      DstTerminal   2
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "L = 82 uH"
-      SrcTerminal   2
-      DstComponent  "DCR = 143 mOhms"
-      DstTerminal   2
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "Light Load\n72 Ohms"
-      SrcTerminal   2
-      Points        [1075, 405; 1050, 405]
-      DstComponent  "S2"
-      DstTerminal   2
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "S2"
+      SrcComponent  "Vm1"
       SrcTerminal   3
-      Points        [1030, 405; 995, 405]
-      DstComponent  "High Load\n9 Ohms"
-      DstTerminal   2
+      Points        [590, 295; 430, 295; 430, 200]
+      DstComponent  "Product"
+      DstTerminal   3
     }
     Connection {
       Type          Signal
-      SrcComponent  "Product"
+      SrcComponent  "Step"
       SrcTerminal   1
-      DstComponent  "Saturation"
-      DstTerminal   1
+      Points        [395, 340; 395, 370]
+      DstComponent  "Sum1"
+      DstTerminal   3
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Step1"
+      SrcTerminal   1
+      Points        [400, 280]
+      DstComponent  "Sum1"
+      DstTerminal   2
     }
     Connection {
       Type          Signal
       SrcComponent  "Sawtooth PWM"
       SrcTerminal   1
-      Points        [765, 510; 585, 510; 585, 385]
+      Points        [675, 195; 675, 275]
       Branch {
-        DstComponent  "--"
-        DstTerminal   2
-      }
-      Branch {
-        Points        [585, 275]
         DstComponent  "HS MOSFET"
         DstTerminal   3
       }
-    }
-    Connection {
-      Type          Signal
-      SrcComponent  "Vm1"
-      SrcTerminal   3
-      Points        [575, 505; 495, 505; 495, 580]
-      DstComponent  "Product"
-      DstTerminal   3
-    }
-    Connection {
-      Type          Signal
-      SrcComponent  "iL"
-      SrcTerminal   3
-      Points        [760, 245]
-      DstComponent  "Scope to Verify Ripples are Limited"
-      DstTerminal   2
-    }
-    Connection {
-      Type          Signal
-      SrcComponent  "Vo"
-      SrcTerminal   3
-      Points        [1170, 290; 955, 290; 955, 235]
-      DstComponent  "Scope to Verify Ripples are Limited"
-      DstTerminal   1
+      Branch {
+        Points        [615, 275]
+        DstComponent  "Logical\nOperator"
+        DstTerminal   2
+      }
     }
     Connection {
       Type          Signal
       SrcComponent  "Sum1"
       SrcTerminal   1
-      Points        [615, 200; 615, 260; 475, 260; 475, 395]
+      Points        [470, 370; 470, 385]
       DstComponent  "V"
       DstTerminal   3
     }
     Connection {
       Type          Signal
-      SrcComponent  "Sum2"
+      SrcComponent  "Product"
       SrcTerminal   1
-      Points        [1030, 480; 1020, 480]
-      DstComponent  "S2"
-      DstTerminal   4
+      Points        [515, 195]
+      Branch {
+        DstComponent  "Saturation"
+        DstTerminal   1
+      }
+      Branch {
+        Points        [515, 130]
+        DstComponent  "Scope1"
+        DstTerminal   1
+      }
     }
     Connection {
       Type          Signal
-      SrcComponent  "Step2"
+      SrcComponent  "Constant1"
       SrcTerminal   1
-      DstComponent  "Sum2"
+      Points        [450, 170; 450, 190]
+      DstComponent  "Product"
       DstTerminal   2
     }
-    Annotation {
-      Name          "<html><body>\n<p>Feedforward Control</p></body></html>"
-      Position      [635, 625]
-    } 
-    Annotation {
-      Name          "<html><body>\n<p>Step Controls to Switch Load Condition</"
-"p></body></html>"
-      Position      [1075, 585]
-    } 
-    Annotation {
-      Name          "<html><body>\n<p>Step Controls to Switch Battery </p>\n<p"
-" align=\"center\">Operation Point</p></body></html>"
-      Position      [660, 150]
-    } 
+    Connection {
+      Type          Signal
+      SrcComponent  "iL"
+      SrcTerminal   3
+      Points        [760, 280; 1180, 280]
+      Branch {
+        Points        [1180, 385]
+        DstComponent  "Scope"
+        DstTerminal   2
+      }
+      Branch {
+        DstComponent  "Out_iL"
+        DstTerminal   1
+      }
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "iL"
+      SrcTerminal   2
+      DstComponent  "R2"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "R2"
+      SrcTerminal   1
+      DstComponent  "L"
+      DstTerminal   1
+    }
   }
 }

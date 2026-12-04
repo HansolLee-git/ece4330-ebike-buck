@@ -1,5 +1,5 @@
 Plecs {
-  Name          "buck_thermal_example"
+  Name          "buck_thermal"
   Version       "5.0"
   CircuitModel  "ContStateSpace"
   StartTime     "0.0"

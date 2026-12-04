@@ -17,7 +17,7 @@ calculation scripts, results, bill of materials, datasheets and the AI log.
 | Bill of materials | `bom/BOM_group4.xlsx` |
 | Datasheets of the selected parts | `datasheet/` |
 | AI log | `ai_log/` |
-| Final checklist (Appendix A) | `checklist.md` (to be added) |
+| Final checklist (Appendix A) | `checklist.md` |
 
 ---
 
@@ -26,7 +26,7 @@ calculation scripts, results, bill of materials, datasheets and the AI log.
 ```
 ece4330-ebike-buck/
 ├── models/        PLECS models (.plecs)
-│   └── buck_thermal_example_plecs/   thermal descriptions (.xml) used by buck_thermal_example
+│   └── buck_thermal_plecs/   thermal descriptions (.xml) used by buck_thermal
 ├── scripts/       Python scripts: sweeps, loss estimation, PLECS checks
 ├── config/        sweep candidate settings
 ├── results/       final simulation exports and the figures made from them
@@ -48,7 +48,7 @@ ece4330-ebike-buck/
 | Frequency and L/C study | `models/buck_param.plecs`, `models/buck_load_step_param.plecs` | `python scripts/run_candidate_sweep.py`, then `python scripts/summarize_candidate_sweep.py` (results of earlier runs: `archive/data/runs/`) |
 | Steady-state waveforms and R1–R3 table | `models/buck_load_step_nonparam.plecs` → `results/loadR9Ohm_rev.csv`, `results/loadR72Ohm_rev.csv` | `python results/graph_scr/plot_sim_results.py` |
 | Loss breakdown (hand calculation) | datasheet values in the script | `python scripts/plot_component_losses.py` |
-| Thermal simulation (R6) and efficiency (R5) | `models/buck_thermal_example.plecs` | open in PLECS, set `Vin` and `Rload` in Simulation Parameters → Initialization, run |
+| Thermal simulation (R6) and efficiency (R5) | `models/buck_thermal.plecs` | open in PLECS, set `Vin` and `Rload` in Simulation Parameters → Initialization, run |
 
 The scope exports in `results/` were saved from PLECS (Scope → File → Save data as CSV).
 `results/data.csv` (250 MB) is not in Git.
