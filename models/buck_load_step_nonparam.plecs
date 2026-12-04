@@ -3,7 +3,7 @@ Plecs {
   Version       "5.0"
   CircuitModel  "ContStateSpace"
   StartTime     "0.0"
-  TimeSpan      "0.01"
+  TimeSpan      "1.5"
   Timeout       ""
   Solver        "auto"
   MaxStep       "1e-3"
@@ -179,16 +179,16 @@ Plecs {
       Flipped       off
       LabelPosition south
       Frame         [-15, -15; 15, 15]
-      Location      [805, 162; 1364, 666]
+      Location      [0, 24; 1728, 1013]
       State         "AAAA/wAAAAD9AAAAAgAAAAEAAAC0AAACVPwCAAAAA/sAAAAQAFoAbwBvA"
 "G0AQQByAGUAYQAAAAAA/////wAAAFgA////+wAAABQAUwBhAHYAZQBkAFYAaQBlAHcAcwAAAAAA//"
-"///wAAAGIA////+wAAAAwAVAByAGEAYwBlAHMAAAAANAAAANsAAABiAP///wAAAAMAAAIvAAAAgvw"
-"BAAAAAfsAAAAUAEQAYQB0AGEAVwBpAGQAZwBlAHQBAAAAAAAAAi8AAABEAP///wAAAi8AAAFRAAAA"
+"///wAAAGIA////+wAAAAwAVAByAGEAYwBlAHMAAAAANAAAANsAAABiAP///wAAAAMAAAbAAAAAgvw"
+"BAAAAAfsAAAAUAEQAYQB0AGEAVwBpAGQAZwBlAHQBAAAAAAAABsAAAABEAP///wAABsAAAAM2AAAA"
 "BAAAAAQAAAAIAAAACPwAAAABAAAAAgAAAAEAAAAOAFQAbwBvAGwAQgBhAHIBAAAAAP////8AAAAAA"
 "AAAAA=="
       SavedViews    "AAAAAgAAAAA="
       HeaderState   "{\"DefaultSecSize\":100,\"FirstSecSize\":169,\"Labels\":["
-"\"Min\",\"Max\",\"Mean\"],\"VisualIdxs\":[5,6,8]}"
+"\"Min\",\"Max\",\"Mean\"],\"VisualIdxs\":[4,5,7]}"
       PlotPalettes  "AAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
 "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
       Axes          "2"
@@ -530,7 +530,7 @@ Plecs {
       Frame         [-10, -10; 10, 10]
       Parameter {
         Variable      "Value"
-        Value         "29.4"
+        Value         "21"
         Show          off
       }
       Parameter {
@@ -922,6 +922,95 @@ Plecs {
         Show          off
       }
     }
+    Component {
+      Type          Scope
+      Name          "Scope to Verify Ripples are Limited2"
+      Show          on
+      Position      [435, 600]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Frame         [-15, -15; 15, 15]
+      Location      [0, 23; 1728, 1012]
+      State         "AAAA/wAAAAD9AAAAAgAAAAEAAAC0AAACVPwCAAAAA/sAAAAQAFoAbwBvA"
+"G0AQQByAGUAYQAAAAAA/////wAAAFgA////+wAAABQAUwBhAHYAZQBkAFYAaQBlAHcAcwAAAAAA//"
+"///wAAAGIA////+wAAAAwAVAByAGEAYwBlAHMAAAAANAAAANsAAABiAP///wAAAAMAAAbAAAAAgvw"
+"BAAAAAfsAAAAUAEQAYQB0AGEAVwBpAGQAZwBlAHQBAAAAAAAABsAAAABEAP///wAABsAAAAM2AAAA"
+"BAAAAAQAAAAIAAAACPwAAAABAAAAAgAAAAEAAAAOAFQAbwBvAGwAQgBhAHIBAAAAAP////8AAAAAA"
+"AAAAA=="
+      SavedViews    "AAAAAgAAAAA="
+      HeaderState   "{\"DefaultSecSize\":0,\"FirstSecSize\":179,\"Labels\":[\""
+"Min\",\"Max\",\"Mean\"],\"VisualIdxs\":[4,5,7]}"
+      PlotPalettes  "AAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+      Axes          "2"
+      TimeRange     "0"
+      ScrollingMode "1"
+      SingleTimeAxis "1"
+      Open          "0"
+      Ts            "-1"
+      SampleLimit   "0"
+      XAxisLabel    "Time / s"
+      ShowLegend    "2"
+      Axis {
+        Name          ""
+        AutoScale     1
+        MinValue      0
+        MaxValue      1
+        Signals       {}
+        SignalTypes   [ ]
+        Untangle      0
+        KeepBaseline  off
+        BaselineValue 0
+      }
+      Axis {
+        Name          ""
+        AutoScale     1
+        MinValue      0
+        MaxValue      1
+        Signals       {}
+        SignalTypes   [ ]
+        Untangle      0
+        KeepBaseline  off
+        BaselineValue 0
+      }
+      Fourier {
+        SingleXAxis       on
+        AxisLabel         "Frequency / Hz"
+        Scaling           0
+        PhaseDisplay      0
+        ShowFourierLegend off
+        Axis {
+          Name          ""
+          AutoScale     1
+          MinValue      0
+          MaxValue      1
+          Signals       {}
+          Untangle      0
+          KeepBaseline  off
+          BaselineValue 0
+        }
+        Axis {
+          Name          ""
+          AutoScale     1
+          MinValue      0
+          MaxValue      1
+          Signals       {}
+          Untangle      0
+          KeepBaseline  off
+          BaselineValue 0
+        }
+      }
+    }
+    Component {
+      Type          Voltmeter
+      Name          "Vm2"
+      Show          on
+      Position      [540, 440]
+      Direction     up
+      Flipped       off
+      LabelPosition west
+    }
     Connection {
       Type          Wire
       SrcComponent  "High Load\n9 Ohms"
@@ -1002,9 +1091,16 @@ Plecs {
         Branch {
           Points        [560, 470]
           Branch {
-            Points        [510, 470]
-            DstComponent  "V"
-            DstTerminal   2
+            Points        [540, 470]
+            Branch {
+              Points        [510, 470]
+              DstComponent  "V"
+              DstTerminal   2
+            }
+            Branch {
+              DstComponent  "Vm2"
+              DstTerminal   2
+            }
           }
           Branch {
             DstComponent  "Vm1"
@@ -1063,9 +1159,16 @@ Plecs {
       Branch {
         Points        [560, 310]
         Branch {
-          Points        [510, 310]
-          DstComponent  "Rs"
-          DstTerminal   1
+          Points        [540, 310]
+          Branch {
+            Points        [510, 310]
+            DstComponent  "Rs"
+            DstTerminal   1
+          }
+          Branch {
+            DstComponent  "Vm2"
+            DstTerminal   1
+          }
         }
         Branch {
           DstComponent  "Vm1"
@@ -1154,14 +1257,6 @@ Plecs {
     }
     Connection {
       Type          Signal
-      SrcComponent  "Vm1"
-      SrcTerminal   3
-      Points        [575, 505; 495, 505; 495, 580]
-      DstComponent  "Product"
-      DstTerminal   3
-    }
-    Connection {
-      Type          Signal
       SrcComponent  "iL"
       SrcTerminal   3
       Points        [760, 245]
@@ -1194,9 +1289,42 @@ Plecs {
     }
     Connection {
       Type          Signal
-      SrcComponent  "Step2"
+      SrcComponent  "Step to 24V"
       SrcTerminal   1
-      DstComponent  "Sum2"
+      Points        [540, 170; 540, 200]
+      DstComponent  "Sum1"
+      DstTerminal   3
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Step to 29.4V"
+      SrcTerminal   1
+      Points        [545, 110]
+      DstComponent  "Sum1"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Vm1"
+      SrcTerminal   3
+      Points        [575, 505; 485, 505; 485, 545]
+      Branch {
+        Points        [485, 580]
+        DstComponent  "Product"
+        DstTerminal   3
+      }
+      Branch {
+        Points        [405, 545]
+        DstComponent  "Scope to Verify Ripples are Limited2"
+        DstTerminal   1
+      }
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Vm2"
+      SrcTerminal   3
+      Points        [555, 525; 400, 525; 400, 605]
+      DstComponent  "Scope to Verify Ripples are Limited2"
       DstTerminal   2
     }
     Annotation {
