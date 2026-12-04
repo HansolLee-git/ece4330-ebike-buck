@@ -17,7 +17,7 @@ calculation scripts, results, bill of materials, datasheets and the AI log.
 | Bill of materials | `bom/BOM_group4.xlsx` |
 | Datasheets of the selected parts | `datasheet/` |
 | AI log | `ai_log/` |
-| Final checklist (Appendix A) | `docs/final/` |
+| Final checklist (Appendix A) | `checklist.md` (to be added) |
 
 ---
 
@@ -34,12 +34,9 @@ ece4330-ebike-buck/
 │   └── loss_estimation/  hand-calculated loss breakdown figure
 ├── bom/           bill of materials
 ├── datasheet/     datasheets of the parts in the BOM
-├── docs/          handout, requirements, design notes, schematic figures
-│   ├── figure/    schematics, flowcharts and model figures used in the paper
-│   └── final/     final checklist (Appendix A)
 ├── appendix/      supporting notes (inductor selection)
 ├── ai_log/        AI log with index
-└── archive/       earlier sweeps, reports and planning slides
+└── archive/       earlier sweeps and reports; docs/ (handout, requirements, notes, figures, slides)
 ```
 
 ---
@@ -206,7 +203,7 @@ Data rules:
 - **Never edit or delete data that has already been pushed.** If it turns out to be wrong, run again
   (this creates a new folder) and write `WRONG — use 2026-11-18_... instead` in the old folder's `notes.md`.
 - When you quote a number in a slide or report, say which run folder it came from.
-- Reports are not uploaded. Anyone can rebuild them from the data. Put the reports we submit in `docs/final/`.
+- Reports are not uploaded. Anyone can rebuild them from the data. 
 
 ---
 
